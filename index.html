@@ -3,15 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Taller de Visualización Interactiva (Braulio, Bernardita y Benjamín): ¿qué tienes pendiente y hace cuánto lo pospones? Relatos anónimos tejidos en un telar: cada puntada es un día pospuesto, con el color de su temática.">
+  <meta name="description" content="Taller de Visualización Interactiva (Braulio, Bernardita y Benjamín): ¿qué tienes pendiente y hace cuánto lo pospones? Relatos anónimos convertidos en abalorios: cada pelotita es una semana pospuesta, con el color de su temática.">
   <title>¿Qué tienes pendiente y hace cuánto lo pospones? · Diseño Abierto</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,800;1,400&family=Source+Serif+4:wght@400;600&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/app.js"></script>
-  <script type="module" src="js/ovillos.js"></script>
-  <script type="module" src="js/panel-ovillos.js"></script>
+  <script type="module" src="js/panel-abalorios.js"></script>
 </head>
 <body>
   <!-- Lienzo de tamaño fijo: se escala para caber en cualquier ventana, sin scroll (ver js/app.js). -->
@@ -22,12 +21,13 @@
       <h1 id="pregunta" class="pregunta">¿<span class="destacado">Qué</span> tienes pendiente y <span class="destacado">hace cuánto</span> lo pospones?</h1>
       <p class="bajada">Empezar algo cuesta y casi siempre lo dejamos para después. A fin de año solemos mirar lo que logramos y lo que sigue pendiente. Quizás sea un buen momento para retomar aquello que hemos postergado y comenzar.</p>
     </div>
-    <!-- Simular registros: muestra testimonios de ejemplo en el telar; apagado, solo los reales. -->
+    <!-- Simular registros: muestra testimonios de ejemplo en los abalorios; apagado, solo los reales. -->
     <button id="btn-simular" class="boton-simular boton-cabecera" type="button" aria-pressed="false"
-            title="Apagado: el telar muestra solo los registros reales">Simular registros</button>
+            title="Apagado: los abalorios muestran solo los registros reales">Simular registros</button>
     <div class="cabecera-info">
       <p class="eyebrow">Taller de Visualización Interactiva</p>
       <p class="nombres">Braulio, Bernardita y Benjamín</p>
+      <button id="btn-ver-abalorios" class="boton-simular" type="button" title="Muestra cómo van quedando las guirnaldas con los registros que ya hay">Visualizar abalorios</button>
     </div>
   </header>
 
@@ -80,92 +80,14 @@
   </section>
 
   <!-- ---------- Visualización ---------- -->
-  <!-- Los ovillos a la derecha (mientras el telar está escondido): tres columnas de dos, un ovillo por temática
-       con todos los testimonios acumulados. Ver js/panel-ovillos.js. -->
-  <section id="vista-ovillos" class="vista vista-ovillos">
-    <h2 class="modo ovillos-titulo">Ovillos por categoría</h2>
-    <svg id="panel-ovillos" class="panel-ovillos" preserveAspectRatio="xMidYMin meet" role="img"
-         aria-label="Ovillos de pendientes: un ovillo por temática, más grande donde más tiempo se ha pospuesto"></svg>
+  <!-- Los abalorios a la derecha: tres columnas de dos, un grupo por temática con una pelotita por cada semana
+       pospuesta en sus testimonios. Ver js/panel-abalorios.js. -->
+  <section id="vista-abalorios" class="vista vista-abalorios">
+    <h2 class="modo abalorios-titulo">Abalorios por categoría</h2>
+    <svg id="panel-abalorios" class="panel-abalorios" preserveAspectRatio="xMidYMid meet" role="img"
+         aria-label="Abalorios de pendientes: una pelotita por semana pospuesta, agrupadas por temática"></svg>
   </section>
 
-  <section id="vista-visualizacion" class="vista vista-visualizacion">
-    <main class="plano-wrap">
-      <!-- Columna izquierda: el título y, debajo, la simbología. El telar va a la derecha, desde arriba. -->
-      <div class="telar-lado">
-        <header class="bar">
-          <h2 id="titulo-visualizacion" class="modo">Telar de testimonios</h2>
-        </header>
-
-
-      <aside class="simbologia" aria-labelledby="simbologia-titulo">
-        <h2 id="simbologia-titulo">Simbología</h2>
-
-        <div class="simbologia-grupo">
-          <h3>Hilo</h3>
-          <ul class="items">
-            <li>
-              <svg class="icono icono-tiempo" viewBox="0 0 52 22" aria-hidden="true">
-                <path d="M 3 5 L 14 5" style="stroke: #e0317a; stroke-width: 4; stroke-dasharray: 2.4 1.4"></path>
-                <path d="M 3 16 L 49 16" style="stroke: #e0317a; stroke-width: 4; stroke-dasharray: 2.4 1.4"></path>
-              </svg>
-              <span class="lista-simbologia">
-                <span>Cada tramo es un pendiente, cosido en puntadas.</span>
-                <span>Cada puntada es un día que lleva pospuesto.</span>
-                <span>Cada línea del telar representa un año.</span>
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="simbologia-grupo simbologia-telar">
-          <h3>Telar</h3>
-          <ul class="items">
-            <li>
-              <svg class="icono icono-hebra" viewBox="0 0 84 22" aria-hidden="true">
-                <path class="trazo-muestra" d="M 3 4 Q 9 2 15 4 T 27 4 T 39 4 T 51 4 T 63 4 T 75 4" style="stroke: #e4572e; stroke-width: 3"></path>
-                <path class="trazo-muestra" d="M 75 4 A 4 4 0 0 1 75 12" style="stroke: #e4572e; stroke-width: 3"></path>
-                <path class="trazo-muestra" d="M 75 12 Q 69 10 63 12 T 51 12 T 39 12" style="stroke: #e4572e; stroke-width: 3"></path>
-                <path class="trazo-muestra" d="M 39 12 Q 33 10 27 12 T 15 12 T 3 12" style="stroke: #1f5fd1; stroke-width: 3"></path>
-                <path class="trazo-muestra" d="M 3 12 A 4 4 0 0 0 3 20" style="stroke: #1f5fd1; stroke-width: 3"></path>
-                <path class="trazo-muestra" d="M 3 20 Q 9 18 15 20 T 27 20 T 39 20 T 51 20" style="stroke: #8e3fd6; stroke-width: 3"></path>
-              </svg>
-              <span>Los pendientes van uno tras otro, en el orden en que se registraron; el hilo da vuelta en los bordes. Más largo el telar, más tiempo pospuesto</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="simbologia-grupo simbologia-ovillos">
-          <h3>Ovillos</h3>
-          <ul class="items">
-            <li>
-              <svg class="icono icono-ovillo" viewBox="-14 -14 28 28" aria-hidden="true">
-                <path d="M 2 0 A 2 2 0 0 1 -2.5 1 A 4 4 0 0 1 4.5 -3 A 6.5 6.5 0 0 1 -5 6 A 9 9 0 0 1 9 -6.5 A 11.5 11.5 0 0 1 -9 9.5" style="fill: none; stroke: #2e9d3f; stroke-width: 2; stroke-linecap: round"></path>
-              </svg>
-              <span>Cuando el telar se completa, sus hilos salen del cuadrado y se enrollan en un ovillo por temática</span>
-            </li>
-            <li>
-              <svg class="icono icono-tamanos" viewBox="0 0 40 22" aria-hidden="true">
-                <circle cx="7" cy="14" r="5"></circle>
-                <circle cx="26" cy="11" r="10"></circle>
-              </svg>
-              <span>Cada ovillo suma el largo de sus tiritas: más grande, más tiempo se ha pospuesto en esa temática</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="simbologia-grupo">
-          <h3>Temática <span class="escala-nota">(clic para destacar)</span></h3>
-          <ul id="simbologia-temas" class="items temas"></ul>
-        </div>
-      </aside>
-
-      </div>
-      <svg id="plano" viewBox="140 110 920 1170" preserveAspectRatio="xMidYMin meet" role="img"
-           aria-label="Telar de pendientes: un solo tejido continuo, con hilos del color de cada temática; el largo de cada tramo es cuánto tiempo lleva pospuesto"></svg>
-    </main>
-
-
-  </section>
   </div>
   <!-- Respaldo de los registros reales, en un botoncito en la esquina: descargarlos en un documento de texto,
        volver a subirlo (se suman a los que hay: los datos se van acumulando, sin repetirse) o borrarlos de
@@ -177,7 +99,6 @@
       <button id="btn-subir-registros" class="boton-borrar" type="button" title="Sube un respaldo (el documento de texto descargado, o uno escrito a mano con un testimonio por línea): sus registros se suman a los que ya hay, sin repetirse">Subir respaldo</button>
       <input id="archivo-registros" type="file" accept=".txt,.csv,text/plain,text/csv" hidden>
       <button id="btn-borrar-registros" class="boton-borrar" type="button">Borrar registros</button>
-      <button id="btn-calibrar" class="boton-borrar" type="button" title="Ajusta la grilla de recorte para que sus centímetros sean reales en esta pantalla">Calibrar centímetros</button>
     </div>
     <button id="btn-respaldo" class="boton-respaldo" type="button" aria-expanded="false" aria-controls="respaldo-menu" title="Respaldar o subir registros">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"></path></svg>
@@ -186,187 +107,66 @@
   </div>
   </div>
 
-  <!-- Instancia de recorte: tras dar el testimonio, a pantalla completa (fuera del lienzo, para que los
-       centímetros sean reales). Ver js/recorte.js. -->
+  <!-- Instrucciones: tras dar el testimonio, a pantalla completa (cuántas pelotitas tomar y el palo del año).
+       Ver js/recorte.js. -->
   <section id="recorte" class="recorte" hidden aria-live="polite">
+    <!-- Antes de las instrucciones: en qué temática quedó y si quiere participar (ver pedirCompromiso). -->
+    <div id="compromiso" class="compromiso" hidden>
+      <p id="compromiso-mensaje" class="compromiso-mensaje"></p>
+      <div class="compromiso-botones">
+        <button id="btn-comprometo" class="boton-compromiso boton-compromiso-si" type="button">Me comprometo a formar parte y agregar mi registro</button>
+        <button id="btn-no-participar" class="boton-compromiso boton-compromiso-no" type="button">No quiero participar de este registro</button>
+      </div>
+    </div>
     <header class="recorte-cabecera">
       <p id="recorte-mensaje" class="recorte-mensaje"></p>
-      <!-- Cambia entre las instrucciones y la simulación de la mesa de corte. -->
-      <button id="btn-simular-interaccion" class="boton-modo boton-interaccion" type="button" aria-pressed="false">Simular interacción</button>
     </header>
-    <!-- Mitad y mitad: a la izquierda los pasos 1, 2 y 3 y un dibujo de cómo se corta la lana; a la derecha el
-         paso 4 y el telar (los textos los pone js/recorte.js). -->
+    <!-- A la izquierda los pasos (cuántas pelotitas tomar, ensartarlas en el palo principal y, si completa un
+         año, colgarlo como guirnalda); a la derecha las guirnaldas y los palos, con dónde van las pelotitas nuevas (los textos y el dibujo los pone js/recorte.js). -->
     <div class="recorte-cuerpo">
       <div class="recorte-izquierda">
         <ol class="recorte-pasos">
           <li>
             <span class="paso-numero">1</span>
-            <span id="paso-muestra" class="paso-muestra" aria-hidden="true"></span>
-            <span class="paso-texto"><span id="paso-tela"></span></span>
+            <svg id="paso-muestra" class="paso-muestra" viewBox="0 0 48 48" aria-hidden="true">
+              <!-- Un frasco de vidrio lleno de pelotitas del color de la temática: de ahí se sacan. -->
+              <rect class="frasco-tapa" x="13" y="4" width="22" height="6" rx="1.5"></rect>
+              <path class="frasco-vidrio" d="M15 10v3c-4 1-7 3-7 7v21c0 3 2 5 5 5h22c3 0 5-2 5-5V20c0-4-3-6-7-7v-3z"></path>
+              <circle class="frasco-pelotita" cx="12.2" cy="40.6" r="2.9"></circle><circle class="frasco-pelotita" cx="18.4" cy="40.7" r="2.9"></circle><circle class="frasco-pelotita" cx="24.0" cy="40.9" r="2.9"></circle><circle class="frasco-pelotita" cx="31.0" cy="41.3" r="2.9"></circle><circle class="frasco-pelotita" cx="36.3" cy="40.7" r="2.9"></circle><circle class="frasco-pelotita" cx="15.5" cy="35.3" r="2.9"></circle><circle class="frasco-pelotita" cx="21.1" cy="35.1" r="2.9"></circle><circle class="frasco-pelotita" cx="27.2" cy="35.9" r="2.9"></circle><circle class="frasco-pelotita" cx="33.9" cy="35.8" r="2.9"></circle><circle class="frasco-pelotita" cx="12.9" cy="29.7" r="2.9"></circle><circle class="frasco-pelotita" cx="18.3" cy="30.1" r="2.9"></circle><circle class="frasco-pelotita" cx="24.8" cy="30.4" r="2.9"></circle><circle class="frasco-pelotita" cx="31.0" cy="29.6" r="2.9"></circle><circle class="frasco-pelotita" cx="36.1" cy="30.2" r="2.9"></circle><circle class="frasco-pelotita" cx="15.5" cy="24.2" r="2.9"></circle><circle class="frasco-pelotita" cx="21.5" cy="24.1" r="2.9"></circle><circle class="frasco-pelotita" cx="28.0" cy="24.9" r="2.9"></circle><circle class="frasco-pelotita" cx="33.6" cy="24.3" r="2.9"></circle>
+              <path class="frasco-brillo" d="M12 22v16"></path>
+            </svg>
+            <span class="paso-texto"><span id="paso-tomar"></span><small id="paso-cuenta"></small><svg id="paso-filita" class="paso-filita" aria-hidden="true"></svg></span>
           </li>
           <li>
             <span class="paso-numero">2</span>
             <svg class="paso-icono" viewBox="0 0 40 40" aria-hidden="true">
-              <path class="paso-grilla" d="M4 4h32v32H4zM4 12h32M4 20h32M4 28h32M12 4v32M20 4v32M28 4v32"></path>
-              <path class="paso-flecha" d="M6 20h22M22 14l6 6-6 6"></path>
+              <path d="M20 4v32M12 38h16"></path>
+              <circle cx="20" cy="32" r="3.5"></circle>
+              <circle cx="20" cy="25" r="3.5"></circle>
+              <path class="paso-flecha" d="M20 3v10m-4 -4l4 4l4 -4"></path>
             </svg>
-            <span class="paso-texto">Apóyalo en la <strong>grilla</strong></span>
+            <span class="paso-texto"><span id="paso-palo"></span><small id="paso-palo-detalle"></small></span>
           </li>
-          <li>
+          <!-- Siempre, al final: el tope blanco que cierra el registro. -->
+          <li id="paso-tope">
             <span class="paso-numero">3</span>
             <svg class="paso-icono" viewBox="0 0 40 40" aria-hidden="true">
-              <circle cx="11" cy="29" r="5"></circle>
-              <circle cx="11" cy="11" r="5"></circle>
-              <path d="M15 14l20 13M15 26l20-13"></path>
+              <path d="M20 4v32"></path>
+              <rect x="11" y="16" width="18" height="8" rx="3" class="paso-tope"></rect>
             </svg>
-            <span class="paso-texto"><span id="paso-corte"></span><small id="paso-cuenta"></small></span>
+            <span class="paso-texto">Cierra tu registro con un <strong>tope blanco</strong><small>Un cilindro plano que separa tu registro del siguiente</small></span>
           </li>
         </ol>
-        <!-- Dibujo: sobre una mesa de madera, una mano apoya la lana en la grilla y la otra la corta con una
-             tijera. La lana y el ovillo toman el color de la temática. -->
-        <svg class="ilustracion" viewBox="0 0 560 340" aria-label="Una mano apoya la lana en la grilla sobre la mesa y la otra la corta con una tijera">
-          <defs>
-            <linearGradient id="ilu-madera" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#dcbb93"></stop>
-              <stop offset="1" stop-color="#b98f63"></stop>
-            </linearGradient>
-            <linearGradient id="ilu-metal" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#f4f6f8"></stop>
-              <stop offset="0.5" stop-color="#c3cad1"></stop>
-              <stop offset="1" stop-color="#8d969f"></stop>
-            </linearGradient>
-            <radialGradient id="ilu-ovillo" cx="0.35" cy="0.3" r="0.75">
-              <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"></stop>
-              <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"></stop>
-              <stop offset="1" stop-color="#000000" stop-opacity="0.35"></stop>
-            </radialGradient>
-            <!-- Textura de lana: hebras torcidas en diagonal y pelusa en los bordes. -->
-            <pattern id="ilu-hebras" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(-55)">
-              <rect width="1.9" height="5" fill="rgb(0 0 0 / 0.3)"></rect>
-              <rect x="2.7" width="0.9" height="5" fill="rgb(255 255 255 / 0.4)"></rect>
-            </pattern>
-            <filter id="ilu-pelusa" x="-10%" y="-40%" width="120%" height="180%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" result="ruido"></feTurbulence>
-              <feDisplacementMap in="SourceGraphic" in2="ruido" scale="2.6"></feDisplacementMap>
-            </filter>
-            <filter id="ilu-sombra" x="-20%" y="-20%" width="140%" height="150%">
-              <feDropShadow dx="3" dy="5" stdDeviation="4" flood-color="#3b2a1a" flood-opacity="0.35"></feDropShadow>
-            </filter>
-          </defs>
-          <!-- La mesa, en perspectiva, con sus vetas. -->
-          <path class="ilu-canto" d="M6 300L554 300L554 324L6 324Z"></path>
-          <path fill="url(#ilu-madera)" class="ilu-mesa" d="M44 88L516 88L554 300L6 300Z"></path>
-          <path class="ilu-veta" d="M42.6 95.1Q82.1 94.3 121.7 96.8Q161.3 93.9 200.9 96.2Q240.4 95.3 280.0 93.8Q319.6 96.0 359.1 93.7Q398.7 95.7 438.3 93.8Q477.9 94.0 517.4 95.6M41.2 105.1Q81.0 101.6 120.8 102.1Q160.6 104.1 200.4 105.7Q240.2 103.9 280.0 103.0Q319.8 105.9 359.6 101.2Q399.4 105.3 439.2 102.4Q479.0 101.7 518.8 101.6M39.9 110.0Q79.9 112.6 119.9 109.4Q159.9 111.4 200.0 111.7Q240.0 110.4 280.0 111.2Q320.0 108.8 360.0 108.8Q400.1 109.5 440.1 111.9Q480.1 110.6 520.1 110.1M38.5 118.9Q78.8 118.3 119.0 117.5Q159.3 120.0 199.5 119.5Q239.8 117.2 280.0 118.9Q320.2 118.6 360.5 120.4Q400.7 119.6 441.0 117.4Q481.2 120.9 521.5 116.6M37.2 125.6Q77.7 127.3 118.1 124.3Q158.6 125.9 199.1 123.7Q239.5 126.8 280.0 127.3Q320.5 126.4 360.9 127.9Q401.4 125.1 441.9 127.0Q482.3 126.5 522.8 126.4M35.8 133.3Q76.5 135.2 117.2 135.7Q157.9 133.4 198.6 134.3Q239.3 131.3 280.0 134.5Q320.7 134.2 361.4 136.0Q402.1 135.1 442.8 132.4Q483.5 132.9 524.2 134.3M34.5 138.6Q75.4 140.8 116.3 139.3Q157.2 139.1 198.2 138.8Q239.1 142.3 280.0 139.1Q320.9 139.7 361.8 140.5Q402.8 142.9 443.7 138.9Q484.6 140.7 525.5 141.2M33.2 150.4Q74.3 150.1 115.4 150.3Q156.6 147.4 197.7 148.1Q238.9 147.8 280.0 150.4Q321.1 150.8 362.3 146.8Q403.4 146.9 444.6 147.2Q485.7 147.2 526.8 148.4M31.8 156.4Q73.2 154.8 114.5 153.5Q155.9 155.6 197.3 155.3Q238.6 156.3 280.0 158.3Q321.4 157.0 362.7 156.1Q404.1 156.6 445.5 156.9Q486.8 153.8 528.2 158.0M30.5 164.9Q72.1 165.4 113.6 165.0Q155.2 163.0 196.8 163.0Q238.4 161.5 280.0 164.2Q321.6 161.3 363.2 161.3Q404.8 162.0 446.4 161.8Q487.9 162.7 529.5 161.3M29.1 168.5Q70.9 169.3 112.7 169.0Q154.6 170.3 196.4 168.6Q238.2 172.9 280.0 171.6Q321.8 169.2 363.6 169.8Q405.4 170.2 447.3 170.3Q489.1 169.1 530.9 172.7M27.8 181.0Q69.8 178.3 111.9 178.4Q153.9 176.4 195.9 176.5Q238.0 177.7 280.0 177.3Q322.0 180.1 364.1 176.8Q406.1 176.1 448.1 180.8Q490.2 178.6 532.2 176.7M26.4 186.2Q68.7 183.6 111.0 186.1Q153.2 188.4 195.5 187.8Q237.7 187.0 280.0 184.8Q322.3 185.3 364.5 184.3Q406.8 187.4 449.0 186.2Q491.3 187.4 533.6 185.1M25.1 192.1Q67.6 195.1 110.1 195.9Q152.5 195.3 195.0 195.0Q237.5 195.1 280.0 194.7Q322.5 192.1 365.0 193.6Q407.5 192.8 449.9 191.1Q492.4 191.1 534.9 192.4M23.7 199.8Q66.5 202.0 109.2 203.3Q151.9 200.7 194.6 203.2Q237.3 203.4 280.0 203.3Q322.7 200.3 365.4 199.6Q408.1 199.6 450.8 199.5Q493.5 199.5 536.3 201.6M22.4 210.5Q65.3 210.2 108.3 208.4Q151.2 209.3 194.1 210.0Q237.1 206.4 280.0 209.3Q322.9 210.5 365.9 209.9Q408.8 209.8 451.7 208.4Q494.7 206.9 537.6 209.9M21.1 215.2Q64.2 217.5 107.4 218.4Q150.5 215.5 193.7 215.5Q236.8 218.2 280.0 217.1Q323.2 214.4 366.3 214.1Q409.5 214.3 452.6 218.0Q495.8 217.5 538.9 214.2M19.7 225.1Q63.1 225.9 106.5 224.3Q149.9 222.8 193.2 223.7Q236.6 221.7 280.0 221.1Q323.4 225.9 366.8 224.2Q410.1 223.6 453.5 225.7Q496.9 223.2 540.3 225.4M18.4 232.6Q62.0 229.6 105.6 229.8Q149.2 230.0 192.8 229.7Q236.4 231.4 280.0 229.8Q323.6 230.6 367.2 229.2Q410.8 233.1 454.4 230.3Q498.0 230.8 541.6 231.4M17.0 240.5Q60.9 238.1 104.7 240.6Q148.5 238.5 192.3 238.7Q236.2 238.6 280.0 236.1Q323.8 238.2 367.7 236.9Q411.5 236.0 455.3 240.0Q499.1 236.9 543.0 238.4M15.7 247.1Q59.7 246.3 103.8 245.1Q147.8 246.1 191.9 246.3Q235.9 247.4 280.0 244.0Q324.1 246.3 368.1 244.7Q412.2 244.9 456.2 247.4Q500.3 246.0 544.3 246.3M14.3 254.8Q58.6 255.6 102.9 253.2Q147.2 254.1 191.4 253.5Q235.7 253.6 280.0 254.5Q324.3 253.3 368.6 253.7Q412.8 253.4 457.1 255.7Q501.4 254.5 545.7 255.4M13.0 263.2Q57.5 259.8 102.0 261.3Q146.5 263.2 191.0 262.7Q235.5 259.2 280.0 259.1Q324.5 260.7 369.0 258.9Q413.5 259.7 458.0 258.9Q502.5 261.8 547.0 262.4M11.6 270.5Q56.4 266.8 101.1 269.6Q145.8 269.3 190.5 266.7Q235.3 270.4 280.0 270.8Q324.7 267.1 369.5 270.8Q414.2 268.0 458.9 268.4Q503.6 270.9 548.4 270.2M10.3 274.3Q55.3 275.7 100.2 276.1Q145.2 275.2 190.1 274.5Q235.1 275.1 280.0 277.1Q324.9 273.6 369.9 276.3Q414.8 275.7 459.8 273.6Q504.7 275.2 549.7 276.6M9.0 283.6Q54.1 281.3 99.3 285.9Q144.5 284.9 189.7 285.9Q234.8 281.5 280.0 282.3Q325.2 281.2 370.3 284.9Q415.5 282.4 460.7 281.6Q505.9 283.1 551.0 285.6M7.6 292.6Q53.0 289.8 98.4 289.2Q143.8 293.1 189.2 291.4Q234.6 292.0 280.0 288.9Q325.4 288.8 370.8 291.9Q416.2 290.6 461.6 288.9Q507.0 293.2 552.4 291.7M6.3 300.0Q51.9 296.4 97.5 300.3Q143.1 296.3 188.8 300.3Q234.4 298.3 280.0 297.7Q325.6 298.8 371.2 300.6Q416.9 297.3 462.5 296.6Q508.1 298.6 553.7 297.2"></path>
-          <path class="ilu-tablas" d="M34.5 141L525.5 141M25.0 194L535.0 194M15.5 247L544.5 247"></path>
-          <path class="ilu-nudo" d="M120 120a14 5 0 1 0 28 0a14 5 0 1 0 -28 0M118 120a18 8 0 1 0 32 0M470 228a12 4 0 1 0 24 0a12 4 0 1 0 -24 0M466 228a16 7 0 1 0 32 0"></path>
-          <!-- La grilla, apoyada sobre la mesa. -->
-          <path class="ilu-papel" filter="url(#ilu-sombra)" d="M118 112L442 112L464 272L96 272Z"></path>
-          <path class="ilu-grilla" d="M136.0 112.0L116.4 272.0M154.0 112.0L136.9 272.0M172.0 112.0L157.3 272.0M190.0 112.0L177.8 272.0M208.0 112.0L198.2 272.0M226.0 112.0L218.7 272.0M244.0 112.0L239.1 272.0M262.0 112.0L259.6 272.0M280.0 112.0L280.0 272.0M298.0 112.0L300.4 272.0M316.0 112.0L320.9 272.0M334.0 112.0L341.3 272.0M352.0 112.0L361.8 272.0M370.0 112.0L382.2 272.0M388.0 112.0L402.7 272.0M406.0 112.0L423.1 272.0M424.0 112.0L443.6 272.0M115.6 129.8L444.4 129.8M113.1 147.6L446.9 147.6M110.7 165.3L449.3 165.3M108.2 183.1L451.8 183.1M105.8 200.9L454.2 200.9M103.3 218.7L456.7 218.7M100.9 236.4L459.1 236.4M98.4 254.2L461.6 254.2"></path>
-          <!-- La lana parte a la izquierda, al comienzo de la grilla, y va hacia la derecha hasta la fecha, donde se
-               corta; después sigue hasta el ovillo, a la derecha. -->
-          <g filter="url(#ilu-pelusa)">
-            <path class="ilu-lana" d="M126 195L372 195"></path>
-            <path class="ilu-lana-hebras" d="M126 195L372 195"></path>
-            <path class="ilu-lana" d="M386 195C408 196 414 252 478 270"></path>
-            <path class="ilu-lana-hebras" d="M386 195C408 196 414 252 478 270"></path>
-          </g>
-          <ellipse class="ilu-sombra-suelo" cx="508" cy="312" rx="36" ry="7"></ellipse>
-          <g filter="url(#ilu-pelusa)">
-            <circle class="ilu-ovillo" cx="506" cy="280" r="32"></circle>
-            <circle cx="506" cy="280" r="32" fill="url(#ilu-hebras)" opacity="0.6"></circle>
-          </g>
-          <path class="ilu-ovillo-vueltas" d="M480 266C494 252 520 250 536 264M476 282C494 266 526 266 540 282M480 298C496 284 522 284 536 300M492 252C484 272 486 294 498 310M508 248C500 268 502 294 514 312M524 254C518 272 520 294 530 306"></path>
-          <circle cx="506" cy="280" r="32" fill="url(#ilu-ovillo)"></circle>
-          <!-- Un papel sobre la grilla, como una huincha: cada tramo es una semana, desde donde parte la lana.
-               La línea de corte marca dónde cortar (aquí, a las 5 semanas). -->
-          <g class="ilu-huincha">
-            <rect class="ilu-huincha-papel" filter="url(#ilu-sombra)" x="126" y="150" width="303.6" height="18" rx="1.5"></rect>
-            <text class="ilu-huincha-texto" x="151.3" y="162">1 semana</text>
-            <path class="ilu-huincha-division" d="M176.6 150V168"></path>
-            <text class="ilu-huincha-texto" x="201.9" y="162">2 semanas</text>
-            <path class="ilu-huincha-division" d="M227.2 150V168"></path>
-            <text class="ilu-huincha-texto" x="252.5" y="162">3 semanas</text>
-            <path class="ilu-huincha-division" d="M277.8 150V168"></path>
-            <text class="ilu-huincha-texto" x="303.1" y="162">4 semanas</text>
-            <path class="ilu-huincha-division" d="M328.4 150V168"></path>
-            <text class="ilu-huincha-texto ilu-huincha-fecha" x="353.7" y="162">5 semanas</text>
-            <path class="ilu-huincha-division" d="M379.0 150V168"></path>
-            <text class="ilu-huincha-texto" x="404.3" y="162">6 semanas</text>
-            <path class="ilu-huincha-marca" d="M126.0 168V190M176.6 168V190M227.2 168V190M277.8 168V190M328.4 168V190M429.6 168V190"></path>
-          </g>
-          <path class="ilu-corte" d="M379.0 150V226"></path>
-          <!-- La mano izquierda (silueta) apoya la lana al comienzo de la grilla. -->
-          <g class="ilu-mano">
-            <path d="M178 345C176 332 174 324 172 318C160 306 146 290 136 276C130 268 134 258 142 260C152 266 160 276 168 286C169 278 170 272 170 266L171 210C171 200 185 200 186 210L187 262L188 262L189 200C189 188 204 188 205 200L205 258L207 258L208 206C208 195 222 195 223 206L222 262L224 264L227 226C228 216 241 217 240 228L238 274C239 290 238 312 234 326C232 334 230 340 228 345Z"></path>
-          </g>
-          <!-- La tijera, abierta sobre la lana, y la mano derecha (silueta) que la sostiene como se toma una tijera
-               de verdad: el pulgar en el anillo chico de arriba, el índice estirado por debajo (detrás del mango)
-               y el medio, el anular y el meñique dentro del anillo largo de abajo. -->
-          <!-- El índice, estirado por detrás del mango. -->
-          <g class="ilu-mano">
-            <path d="M491.5 201.0Q453.5 203.0 415.7 208.0A5.0 5.0 0 0 0 416.3 218.0Q454.3 215.0 492.5 215.0Z"></path>
-          </g>
-          <g filter="url(#ilu-sombra)">
-            <path class="ilu-hoja" d="M402 191L346 177L352 186L402 199Z"></path>
-            <path class="ilu-hoja" d="M402 199L346 214L352 205L402 191Z"></path>
-            <path class="ilu-mango" d="M402 195L429 180M402 195L426 222"></path>
-            <ellipse class="ilu-anillo" cx="446" cy="172" rx="18" ry="12"></ellipse>
-            <ellipse class="ilu-anillo" cx="440" cy="246" rx="13" ry="27" transform="rotate(-35 440 246)"></ellipse>
-            <circle class="ilu-eje" cx="402" cy="195" r="4.5"></circle>
-          </g>
-          <!-- El dorso de la mano, el pulgar y los tres dedos doblados, con las puntas dentro de los anillos.
-               Dos capas: abajo con contorno y arriba sin él, para que solo se vea el contorno de afuera. -->
-          <g class="ilu-mano">
-            <path d="M562 196L506 186Q497 187 491 193L479 208Q476 212 476 217L477 252Q478 258 483 261L494 266Q499 268 505 268L562 258Z"></path>
-            <path d="M490.8 250.9Q472.1 253.2 454.1 259.3A4.8 4.8 0 0 0 455.9 268.7Q474.2 264.1 493.2 263.1Z"></path>
-            <path d="M488.7 234.9Q466.5 237.5 445.0 244.6A5.5 5.5 0 0 0 447.0 255.4Q468.7 250.1 491.3 249.1Z"></path>
-            <path d="M488.8 217.3Q463.5 219.8 439.1 227.3A5.8 5.8 0 0 0 440.9 238.7Q465.7 233.2 491.2 232.7Z"></path>
-            <path d="M510.0 186.8Q479.4 179.3 451.2 166.0A5.5 5.5 0 0 0 446.8 176.0Q473.1 193.4 502.0 205.2Z"></path>
-          </g>
-          <g class="ilu-mano ilu-mano-relleno">
-            <path d="M562 196L506 186Q497 187 491 193L479 208Q476 212 476 217L477 252Q478 258 483 261L494 266Q499 268 505 268L562 258Z"></path>
-            <path d="M490.8 250.9Q472.1 253.2 454.1 259.3A4.8 4.8 0 0 0 455.9 268.7Q474.2 264.1 493.2 263.1Z"></path>
-            <path d="M488.7 234.9Q466.5 237.5 445.0 244.6A5.5 5.5 0 0 0 447.0 255.4Q468.7 250.1 491.3 249.1Z"></path>
-            <path d="M488.8 217.3Q463.5 219.8 439.1 227.3A5.8 5.8 0 0 0 440.9 238.7Q465.7 233.2 491.2 232.7Z"></path>
-            <path d="M510.0 186.8Q479.4 179.3 451.2 166.0A5.5 5.5 0 0 0 446.8 176.0Q473.1 193.4 502.0 205.2Z"></path>
-          </g>
-        </svg>
+        <button id="btn-recorte-listo" class="boton-modo recorte-listo" type="button" hidden>Cerrar</button>
       </div>
       <div class="recorte-derecha">
-        <div class="paso-telar">
-          <span class="paso-numero">4</span>
-          <svg class="paso-icono" viewBox="0 0 40 40" aria-hidden="true">
-            <path class="paso-grilla" d="M8 4v32M14 4v32M20 4v32M26 4v32M32 4v32"></path>
-            <path d="M5 10q3-2 6 0t6 0 6 0 6 0 6 0M5 16q3-2 6 0t6 0 6 0 6 0 6 0M5 22q3-2 6 0t6 0 6 0 6 0 6 0"></path>
-            <path class="paso-flecha" d="M5 29q3-2 6 0t6 0 6 0"></path>
-          </svg>
-          <p id="mini-telar-texto" class="mini-telar-texto"></p>
-        </div>
-        <svg id="mini-telar" class="telar-grande" preserveAspectRatio="xMidYMin meet" aria-label="Telar: dónde agregar tu tira"></svg>
-        <button id="btn-recorte-listo" class="boton-modo recorte-listo" type="button">Lana cortada y agregada al telar</button>
+        <!-- Tras un registro, solo el palo del año en que va este registro: se va rellenando hasta 52 y se cuelga como guirnalda.
+             Con "Visualizar abalorios", en cambio, todas las guirnaldas. -->
+        <svg id="palo-actual" class="palo-actual" preserveAspectRatio="xMidYMid meet" aria-label="El palo del año: tus pelotitas sobre los registros anteriores"></svg>
+        <svg id="palos" class="palos" preserveAspectRatio="xMidYMin meet" aria-label="Guirnaldas de un año y el palo principal: dónde van tus pelotitas"></svg>
       </div>
-    </div>
-    <!-- La simulación (bajo las instrucciones, que se achican): la mesa de corte con la grilla en zigzag (de 0 a
-         un año), donde se arrastra la lana y se corta con la tijera, y al lado el telar con velcros, donde se pega
-         la lana cortada (la dibuja js/simulacion.js). -->
-    <div id="simulacion" class="simulacion" hidden>
-      <svg id="mesa-de-corte" class="mesa-de-corte" aria-label="Mesa de corte con una grilla en zigzag, de 0 a un año, y al lado el telar con velcros"></svg>
-      <button id="btn-simulacion-reiniciar" class="boton-modo simulacion-reiniciar" type="button">Volver a empezar</button>
     </div>
   </section>
 
-  <!-- Calibración de la grilla: se ajusta la barra hasta que mida 10 cm con una regla. -->
-  <section id="calibrar" class="calibrar" hidden>
-    <div class="calibrar-caja">
-      <h2>Calibrar centímetros</h2>
-      <p>Pon una regla sobre la pantalla y mueve el control hasta que la barra mida exactamente <strong>10 cm</strong>.</p>
-      <div id="calibrar-barra" class="calibrar-barra"></div>
-      <input id="calibrar-deslizador" type="range" min="15" max="120" step="0.1" aria-label="Píxeles por centímetro">
-      <div class="calibrar-botones">
-        <button id="btn-calibrar-guardar" class="boton-modo" type="button">Guardar</button>
-        <button id="btn-calibrar-cancelar" class="boton-modo boton-secundario" type="button">Cancelar</button>
-      </div>
-    </div>
-  </section>
 </body>
 </html>

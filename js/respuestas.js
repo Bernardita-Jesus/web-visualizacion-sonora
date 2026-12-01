@@ -88,7 +88,7 @@ export function horaDe(respuesta) {
 /* ---------- Temática del pendiente ---------- */
 
 /**
- * Temáticas de la bitácora (Escala 02), con su nombre, su color en el telar y raíces de palabras
+ * Temáticas de la bitácora (Escala 02), con su nombre, su color y raíces de palabras
  * que la delatan; se compara
  * sin tildes y por comienzo de palabra ("estudi" reconoce estudiar, estudios, estudiando…).
  * Es una clasificación simple por palabras clave: lo que no calza con ninguna va a la más cercana.
@@ -103,7 +103,7 @@ const POR_PRIORIDAD = [
   { id: 'hobbies', nombre: 'Pasatiempos', color: '#2e9d3f', colorNombre: 'verde', raices: ['hobby', 'hobbies', 'pasatiempo', 'dibuj', 'pintar', 'leer', 'lectura', 'novela', 'libro', 'banda', 'musica', 'tocar', 'guitarra', 'piano', 'instrumento', 'cantar', 'cocin', 'ceramica', 'tejer', 'bordar', 'foto', 'jardin', 'plantas', 'juego', 'serie', 'pelicula', 'bailar', 'baile', 'proyecto', 'construir', 'crear', 'idioma', 'ingles', 'viaj', 'mochile'] },
 ];
 
-/** Las temáticas en orden alfabético: así se muestran (ovillos, simbología). */
+/** Las temáticas en orden alfabético: así se muestran (abalorios). */
 export const TEMATICAS = [...POR_PRIORIDAD].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
 const sinTildes = (texto) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '');

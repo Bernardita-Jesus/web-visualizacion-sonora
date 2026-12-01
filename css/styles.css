@@ -142,6 +142,12 @@ body::after {
   font-size: 0.85rem;
 }
 
+/* "Visualizar abalorios", bajo los nombres, a la derecha. */
+.cabecera-info #btn-ver-abalorios {
+  margin-top: 0.8rem;
+  font-style: normal;
+}
+
 /* ---------- Pantalla: registro (izquierda) y visualización (derecha) ---------- */
 .escenario {
   display: flex;
@@ -160,11 +166,6 @@ body::after {
 /* El registro ocupa un tercio y el telar el resto: más ancho, para que se distingan sus puntadas. */
 .vista-registro {
   flex-basis: 27%;
-}
-
-.vista-visualizacion {
-  flex: 1 1 auto;
-  border-left: 1px solid var(--ink);
 }
 
 /* ---------- Pestaña del modo registro ---------- */
@@ -187,10 +188,6 @@ body::after {
   flex: 0 0 48px;
   padding: 0;
   overflow: hidden;
-}
-
-.escenario.registro-oculto .vista-visualizacion {
-  flex: 1 1 auto;
 }
 
 .pestana-registro {
@@ -253,10 +250,6 @@ body::after {
 
 .vista-registro .bar {
   padding: 16px 0 8px;
-}
-
-.vista-visualizacion .bar {
-  padding-bottom: 8px;
 }
 
 .boton-modo {
@@ -378,8 +371,7 @@ body::after {
   font-size: 1rem;
 }
 
-.tema-previo[hidden],
-.elegir-tema[hidden] {
+.tema-previo[hidden] {
   display: none;
 }
 
@@ -394,43 +386,6 @@ body::after {
 /* El nombre de cada temática en negrita y con su color ("la temática" queda normal). */
 .tema-previo strong span {
   font-weight: 700;
-}
-
-.boton-otra-tema {
-  justify-self: start;
-  border-color: var(--azul);
-  color: var(--azul);
-}
-
-.boton-otra-tema:hover {
-  background: var(--azul);
-  color: var(--surface);
-}
-
-.elegir-tema {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.tema-opcion {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid var(--line);
-  color: var(--ink);
-}
-
-.tema-opcion:hover,
-.tema-opcion[aria-pressed="true"] {
-  border-color: var(--azul);
-  background: var(--surface);
-  color: var(--azul);
-}
-
-.tema-opcion[aria-pressed="true"] {
-  font-weight: 600;
 }
 
 /* ---------- Dictado ---------- */
@@ -567,58 +522,15 @@ button:focus-visible {
 }
 
 /* ---------- Plano ---------- */
-.plano-wrap {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: row; /* simbología a la izquierda (bajo el título), telar a la derecha */
-  align-items: stretch;
-  gap: 16px;
-  padding: 16px 12px 12px 16px; /* arriba, a la altura del título del modo registro */
-}
 
 /* Columna izquierda de la visualización: el título y, bajo él, la simbología. */
-.telar-lado {
-  display: flex;
-  flex: 0 0 180px;
-  flex-direction: column;
-  order: -1; /* a la izquierda del telar */
-  gap: 0.9rem;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.telar-lado .bar {
-  min-height: 0;
-  padding: 0;
-}
 
 /* El título cabe en la columna angosta de la simbología. */
-.telar-lado .modo {
-  font-size: 20px;
-  letter-spacing: 0.05em;
-}
 
 /* Ningún elemento de la columna se aplasta: si no cabe, la columna se recorre bajando. */
-.telar-lado > * {
-  flex-shrink: 0;
-  width: 180px; /* el contenido no se aplasta mientras la columna se repliega */
-}
 
 /* Con el telar completo, la columna de la simbología se repliega hacia la izquierda y desaparece
    (el telar se corre a la izquierda y deja espacio a la derecha para los ovillos). */
-.telar-lado {
-  transition: flex-basis 1.6s ease, margin-right 1.6s ease, opacity 1.2s ease, transform 1.6s ease;
-}
-
-.plano-wrap.replegada .telar-lado {
-  flex-basis: 0;
-  margin-right: -16px; /* también se va el espacio entre la columna y el telar */
-  overflow: hidden;
-  opacity: 0;
-  transform: translateX(-60px);
-  pointer-events: none;
-}
 
 /* El telar ocupa todo el espacio que deja la simbología y se ve completo (sin tener que bajar). */
 #plano {
@@ -630,128 +542,13 @@ button:focus-visible {
 }
 
 /* Mientras se ven los ovillos, la simbología muestra la de los ovillos (y al revés). */
-body:not([data-opcion="2"]) .simbologia-ovillos,
-body[data-opcion="2"] .simbologia-telar {
-  display: none;
-}
 
 /* ---------- Simbología ---------- */
 /* Simbología en una franja debajo del plano. */
-.simbologia {
-  color: var(--azul);
-  display: flex;
-  flex: none;
-  flex-direction: column; /* en columna, justo bajo "Telar de testimonios" */
-  gap: 1.4rem; /* aire entre la simbología del telar y la de las temáticas */
-  font-size: 0.78rem;
-  line-height: 1.3;
-}
 
 /* Título solo para lectores de pantalla: la simbología se entiende sola y así deja más alto al telar. */
-.solo-lectores {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.escala-nota {
-  margin-left: 0.4rem;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.simbologia .items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem 1rem; /* aire entre cada elemento de la simbología */
-}
-
-.simbologia .icono {
-  flex-basis: 28px;
-  width: 28px;
-  height: 28px;
-}
-
-.simbologia h2 {
-  margin: 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.simbologia h3 {
-  margin: 0 0 0.35rem;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--azul);
-  opacity: 0.75;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.items {
-  display: grid;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.items li {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.icono {
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
-}
-
-.patio {
-  fill: var(--patio-fill);
-  stroke: #ffffff; /* el margen del telar: un hilo blanco, recto */
-  stroke-width: 4;
-  stroke-linejoin: round;
-  /* Una sombra tenue para que el hilo blanco se vea sobre el fondo claro. */
-  filter: drop-shadow(0 1px 1.2px rgb(47 55 66 / 0.35));
-  cursor: zoom-in;
-}
 
 /* Visualización ampliada a toda la pantalla (clic en el rectángulo del plano). */
-.plano-wrap:fullscreen,
-.plano-wrap.ampliado {
-  padding: 24px;
-  background: var(--bg);
-}
-
-.plano-wrap.ampliado {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-}
-
-.plano-wrap:fullscreen .patio,
-.plano-wrap.ampliado .patio {
-  cursor: zoom-out;
-}
-
-.aviso-vacio {
-  fill: var(--azul);
-  font-size: 30px;
-  paint-order: stroke; /* un borde del color del fondo: la costura no cruza las letras */
-  stroke: var(--patio-fill);
-  stroke-width: 12px;
-  stroke-linejoin: round;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
 
 /* ---------- Telar ---------- */
 .hora {
@@ -764,172 +561,28 @@ body[data-opcion="2"] .simbologia-telar {
 
 /* Hora actual, junto al borde derecho de su franja. */
 /* La hora actual, como un botón: pastilla del color del título con la hora en claro. */
-.hora-pastilla {
-  fill: var(--title);
-}
-
-.hora.hora-actual {
-  fill: var(--surface);
-  font-weight: 600;
-}
 
 /* La frase mientras se escribe: tapa el hilo y se destapa letra a letra, de izquierda a derecha. */
-.escritura {
-  font-family: var(--font-serif);
-  dominant-baseline: central;
-  paint-order: stroke;
-  stroke: var(--patio-fill);
-  stroke-width: 3px;
-  stroke-linejoin: round;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: escribir var(--dur, 1s) linear both;
-  pointer-events: none;
-}
-
-@keyframes escribir {
-  from {
-    clip-path: inset(-30% 100% -30% 0);
-  }
-  to {
-    clip-path: inset(-30% 0 -30% 0);
-  }
-}
 
 /* Al terminar, la frase se cose: de izquierda a derecha las letras desaparecen… */
-.escritura.cosiendose {
-  animation: descoser var(--coser, 1.5s) linear forwards;
-}
-
-@keyframes descoser {
-  from {
-    clip-path: inset(-30% 0 -30% 0);
-  }
-  to {
-    clip-path: inset(-30% 0 -30% 100%);
-  }
-}
 
 /* Texto invisible que solo sirve para medir el largo de cada frase. */
-.medidor {
-  visibility: hidden;
-  animation: none;
-}
 
 /* Urdimbre: hilos verticales tenues entre los que ondula la trama. */
 /* La urdimbre: hilos verticales blancos, rectos, tensos de arriba abajo. */
-.urdimbre {
-  filter: drop-shadow(0.6px 0 0.6px rgb(47 55 66 / 0.28));
-}
-
-.urdimbre line {
-  stroke: #ffffff;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
 
 /* Costura blanca en cada cambio de hora; la sombra tenue debajo hace que se vea sobre el fondo claro. */
-.costura,
-.costura-sombra {
-  stroke-linecap: round;
-}
-
-.costura {
-  stroke: #ffffff;
-  stroke-width: 6;
-  stroke-dasharray: 18 10;
-}
-
-.costura-sombra {
-  stroke: rgb(47 55 66 / 0.2);
-  stroke-width: 9;
-  stroke-dasharray: 18 10;
-  transform: translateY(1.5px);
-}
 
 /* Costura que aparece cuando cambia la hora: se traza de izquierda a derecha. */
-.costura.trazandose,
-.costura-sombra.trazandose {
-  animation: trazar-costura 2.5s ease-in-out both;
-}
 
 /* Al pasar las frases a otra hora, su costura se descose de izquierda a derecha y se vuelve a coser. */
-.costura.recosiendo,
-.costura-sombra.recosiendo {
-  animation: recoser-costura var(--trazo, 7s) ease-in-out both;
-}
-
-@keyframes recoser-costura {
-  0% {
-    clip-path: inset(-50% 0 -50% 0);
-  }
-  40% {
-    clip-path: inset(-50% 0 -50% 100%);
-  }
-  55% {
-    clip-path: inset(-50% 100% -50% 0);
-  }
-  100% {
-    clip-path: inset(-50% 0 -50% 0);
-  }
-}
-
-@keyframes trazar-costura {
-  from {
-    clip-path: inset(-50% 100% -50% 0);
-  }
-  to {
-    clip-path: inset(-50% 0 -50% 0);
-  }
-}
 
 /* La trama: el hilo de cada media hora, del color de la temática de cada pendiente.
    El grosor lo pone el código: más delgado cuantas más pasadas tenga la franja. */
-.hebra {
-  fill: none;
-  stroke-linecap: butt; /* puntadas de borde recto: cada una es un día */
-  animation: aparecer 0.8s ease-out both;
-  transition: opacity 0.3s;
-}
-
-@keyframes aparecer {
-  from {
-    opacity: 0;
-  }
-}
 
 /* …y en su lugar aparece el hilo en puntadas, al mismo ritmo, como una costura. */
-.hebra.cosiendo {
-  transition: none;
-  animation: coser var(--coser, 1.5s) linear both;
-}
 
 /* Las líneas que vuelven se tejen de derecha a izquierda, y las vueltas del borde, de arriba abajo. */
-.hebra.cosiendo.al-reves {
-  animation-name: coser-al-reves;
-}
-
-.hebra.cosiendo.hacia-abajo {
-  animation-name: coser-hacia-abajo;
-}
-
-@keyframes coser-al-reves {
-  from {
-    clip-path: inset(-60% 0 -60% 100%);
-  }
-  to {
-    clip-path: inset(-60% 0 -60% 0);
-  }
-}
-
-@keyframes coser-hacia-abajo {
-  from {
-    clip-path: inset(-20% -60% 100% -60%);
-  }
-  to {
-    clip-path: inset(-20% -60% -20% -60%);
-  }
-}
 
 @keyframes coser {
   from {
@@ -941,33 +594,12 @@ body[data-opcion="2"] .simbologia-telar {
 }
 
 /* Terminada la costura, el hilo se tensa (queda continuo) y no vuelve a animarse. */
-.hebra.cosida {
-  animation: none;
-}
 
 /* Hilo de un pendiente recién contado: aparece cuando pasa su frase. */
-.hebra.oculta {
-  opacity: 0;
-  animation: none;
-}
 
 /* Mientras su frase está escrita, el hilo desaparece: la frase ocupa su lugar (sin la línea debajo). */
-.hebra.leyendose {
-  opacity: 0;
-}
 
 /* Al elegir una temática en la simbología, el resto se atenúa. */
-.tejido[data-tema]:not([data-tema=""]) .hebra {
-  opacity: 0.12;
-}
-
-.tejido[data-tema="estudios"] .hebra[data-temas~="estudios"],
-.tejido[data-tema="trabajo"] .hebra[data-temas~="trabajo"],
-.tejido[data-tema="vinculos"] .hebra[data-temas~="vinculos"],
-.tejido[data-tema="hobbies"] .hebra[data-temas~="hobbies"],
-.tejido[data-tema="salud"] .hebra[data-temas~="salud"] {
-  opacity: 1;
-}
 
 /* ---------- Botón: simular registros ---------- */
 .simular {
@@ -1013,102 +645,11 @@ body[data-opcion="2"] .simbologia-telar {
   color: var(--title);
 }
 
-.simular-nota {
-  margin: 0;
-  font-size: 0.78rem;
-  opacity: 0.8;
-}
-
 /* ---------- Simbología del telar ---------- */
-.icono-hilos {
-  flex-basis: 40px;
-  width: 40px;
-  height: 22px;
-}
-
-.simbologia .icono-tiempo {
-  flex-basis: 52px;
-  width: 52px;
-  height: 22px;
-}
-
-.icono-tiempo path {
-  fill: none;
-  stroke-linecap: round;
-}
-
-.simbologia .icono-costura {
-  flex-basis: 52px;
-  width: 52px;
-  height: 14px;
-  background: var(--patio-fill);
-}
-
-.icono-costura .costura {
-  stroke-width: 3;
-  stroke-dasharray: 8 5;
-}
-
-.icono-costura .costura-sombra {
-  stroke-width: 5;
-  stroke-dasharray: 8 5;
-}
-
-.simbologia .icono-hilos {
-  flex-basis: 52px;
-  width: 52px;
-}
 
 /* Muestra de franja: con hilos (llena) y vacía. */
-.icono-hilos rect {
-  fill: var(--patio-fill);
-  stroke: rgb(47 55 66 / 0.35);
-}
-
-.icono-hilos .vacia {
-  fill: none;
-  stroke-dasharray: 2 2;
-}
 
 /* Muestra de un texto escrito sobre una línea. */
-.simbologia .icono-hebra {
-  flex-basis: 52px;
-  width: 52px;
-  height: 28px;
-}
-
-.icono-hebra text {
-  font-family: var(--font-serif);
-  fill: var(--muted);
-  letter-spacing: -0.06em;
-}
-
-.icono-hebra .trazo-muestra {
-  fill: none;
-  stroke-linecap: round;
-}
-
-
-
-.simbologia-telar {
-  flex: none;
-}
-
-.simbologia-telar .items {
-  display: grid;
-  gap: 0.3rem;
-}
-
-.simbologia .temas {
-  display: grid;
-  grid-template-columns: 1fr 1fr; /* en dos columnas, para que la simbología quepa entera */
-  gap: 0.1rem 0.2rem;
-}
-
-.simbologia .temas .tema {
-  padding-inline: 0.3rem;
-  text-align: left;
-}
 
 .tema {
   display: inline-flex;
@@ -1129,13 +670,6 @@ body[data-opcion="2"] .simbologia-telar {
   color: var(--azul);
 }
 
-.tema-color {
-  flex: none; /* el punto de color no se deforma si el nombre ocupa dos líneas */
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-}
-
 /* El botón Simular registros, arriba en la barra, junto a los datos del taller. */
 .boton-cabecera {
   flex: none;
@@ -1143,105 +677,15 @@ body[data-opcion="2"] .simbologia-telar {
 }
 
 /* ---------- Opción 2: ovillos ---------- */
-.opciones {
-  display: flex;
-  gap: 0.4rem;
-  margin-left: auto; /* junto a los datos del taller, a la derecha */
-}
-
-.boton-opcion {
-  padding: 0.4rem 0.9rem;
-  border: 1.5px solid var(--title);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--title);
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.boton-opcion[aria-pressed="true"] {
-  background: var(--title);
-  color: var(--surface);
-}
-
-.patio-ovillos {
-  cursor: default;
-}
-
-.ovillo-nombre {
-  font-size: 40px;
-  font-weight: 600;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
 
 /* Las palabras más usadas, bordadas por el hilo de cada ovillo: solo su contorno, en puntadas. */
-.bordado text {
-  fill: none;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 600;
-  dominant-baseline: central;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 /* El hilo que une el ovillo con la aguja mientras borda. */
-.hilo-aguja {
-  fill: none;
-  stroke-width: 2;
-  stroke-dasharray: 4 3;
-  stroke-linecap: round;
-}
-
-.ovillo-suma {
-  font-weight: 400;
-}
-
-.ovillo-vacio {
-  fill: none;
-  stroke-width: 2;
-  stroke-dasharray: 3 4;
-  opacity: 0.6;
-}
 
 /* La frase sobre su tramo de espiral: se destapa con una máscara que avanza por el mismo trazo. */
-.escritura-ovillo {
-  font-family: var(--font-serif);
-  dominant-baseline: central;
-  paint-order: stroke;
-  stroke: var(--patio-fill);
-  stroke-width: 3px;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.destape {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 30;
-}
-
-.simbologia .icono-ovillo,
-.simbologia .icono-tamanos {
-  flex-basis: 40px;
-  width: 40px;
-  height: 28px;
-}
-
-.icono-tamanos circle {
-  fill: none;
-  stroke: var(--azul);
-  stroke-width: 1.5;
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .hebra,
-  .costura.trazandose,
-  .costura-sombra.trazandose,
-  .costura.recosiendo,
-  .costura-sombra.recosiendo,
+  
   .boton-dictar.escuchando svg {
     animation: none;
   }
@@ -1328,45 +772,31 @@ body[data-opcion="2"] .simbologia-telar {
 }
 
 /* Simbología en puntos: cada idea en su línea, con una viñeta. */
-.lista-simbologia {
-  display: grid;
-  gap: 0.35rem;
-}
 
-.lista-simbologia > span::before {
-  content: "· ";
-  font-weight: 700;
-}
-
-/* ---------- Telar escondido: solo el registro (ver MOSTRAR_TELAR en js/main.js) ---------- */
-.sin-telar .vista-visualizacion,
-.sin-telar #btn-simular,
-.sin-telar #btn-ocultar-registro {
+/* ---------- El registro a la izquierda y los abalorios a la derecha ---------- */
+#btn-simular,
+#btn-ocultar-registro {
   display: none;
 }
 
 /* Sin telar: el registro ocupa la pantalla, centrado, y los ovillos van en una columna angosta a la
    derecha, uno sobre otro (sin dividir la pantalla). */
-.sin-telar .escenario {
+.escenario {
   position: relative;
 }
 
-.sin-telar .vista-registro {
+.vista-registro {
   flex: 1 1 auto;
 }
 
 /* El registro a la izquierda y los ovillos a la derecha, con el mismo aire hacia su borde (120 px). */
-.sin-telar .contenido-registro {
+.contenido-registro {
   width: 100%;
   max-width: 760px;
   margin: 36px 0 0 72px; /* un poco más abajo; a la izquierda, 16 de la vista + 72 = 88 */
 }
 
-.vista-ovillos {
-  display: none;
-}
-
-.sin-telar .vista-ovillos {
+.vista-abalorios {
   position: absolute;
   top: 60.5px; /* el título "Ovillos" a la misma altura que "Modo registro" */
   right: 120px; /* ocupa el espacio hasta el margen derecho (el mismo del registro a la izquierda) */
@@ -1376,16 +806,31 @@ body[data-opcion="2"] .simbologia-telar {
   width: 585px;
 }
 
-.ovillos-titulo {
+.abalorios-titulo {
   margin: 0 0 24px; /* los ovillos, un poco más abajo del título; el mismo estilo de "Modo registro" (clase .modo) */
 }
 
-.panel-ovillos {
-  /* Los ovillos se abren más que el título: un poco más a la izquierda y más a la derecha. */
+.panel-abalorios {
+  /* Los abalorios, centrados en su espacio. */
   flex: 1;
-  width: calc(100% + 100px);
-  margin-left: -40px;
+  width: 100%;
   min-height: 0;
+}
+
+.abalorio-vacio {
+  fill: none;
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
+  opacity: 0.6;
+}
+
+.abalorio-nuevo {
+  animation: abalorio-entra 0.35s ease-out backwards;
+}
+
+@keyframes abalorio-entra {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }
 
 .panel-rotulo {
@@ -1426,12 +871,6 @@ body[data-opcion="2"] .simbologia-telar {
   font-size: calc(28px * var(--escala, 1) * 0.42);
 }
 
-.simulando .boton-interaccion {
-  position: absolute;
-  top: 0;
-  right: 0;
-}
-
 /* En la simulación, el margen punteado encierra solo la segunda pantalla (las instrucciones achicadas, con su
    título), no toda la pantalla. Como esa parte está a 0,42 de su tamaño, sus medidas van divididas por 0,42
    para que la línea se vea igual que siempre. */
@@ -1453,8 +892,7 @@ body[data-opcion="2"] .simbologia-telar {
   pointer-events: none;
 }
 
-.recorte[hidden],
-.calibrar[hidden] {
+.recorte[hidden] {
   display: none;
 }
 
@@ -1474,270 +912,39 @@ body[data-opcion="2"] .simbologia-telar {
   min-height: 0;
 }
 
-.ilustracion {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  margin-top: calc(48px * var(--escala, 1)); /* separado de los pasos */
-}
-
-.ilu-canto {
-  fill: #9c7650;
-}
-
-.ilu-mesa {
-  stroke: #8a6a48;
-  stroke-width: 1.5;
-}
-
-.ilu-veta {
-  fill: none;
-  stroke: #8f6a44;
-  stroke-width: 1;
-  opacity: 0.45;
-}
-
 /* Las uniones entre las tablas de la mesa. */
-.ilu-tablas {
-  fill: none;
-  stroke: #7a5734;
-  stroke-width: 1.6;
-  opacity: 0.6;
-}
-
-.ilu-nudo {
-  fill: none;
-  stroke: #7a5734;
-  stroke-width: 1.2;
-  opacity: 0.55;
-}
-
-.ilu-papel {
-  fill: #fbf7f0;
-  stroke: #cfc4b2;
-  stroke-width: 1;
-}
-
-.ilu-grilla {
-  fill: none;
-  stroke: rgb(47 55 66 / 0.2);
-  stroke-width: 0.8;
-}
-
-.ilu-sombra-suelo {
-  fill: #3b2a1a;
-  opacity: 0.25;
-}
-
-.ilu-ovillo {
-  fill: var(--color-tema);
-}
 
 /* Las vueltas de lana del ovillo: hebras claras y oscuras que se cruzan. */
-.ilu-ovillo-vueltas {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.35);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-
-.ilu-lana {
-  fill: none;
-  stroke: var(--color-tema);
-  stroke-width: 8;
-  stroke-linecap: round;
-}
 
 /* Las hebras torcidas de la lana, encima de su color. */
-.ilu-lana-hebras {
-  fill: none;
-  stroke: url(#ilu-hebras);
-  stroke-width: 8;
-  stroke-linecap: round;
-}
-
-.ilu-corte {
-  stroke: var(--ink);
-  stroke-width: 1.8;
-  stroke-dasharray: 5 4;
-}
 
 /* El papel sobre la grilla que marca las semanas (1 semana, 2 semanas…) y dónde cortar. */
-.ilu-huincha-papel {
-  fill: #fffdf7;
-  stroke: #b9ad99;
-  stroke-width: 0.8;
-}
-
-.ilu-huincha-division {
-  stroke: #b9ad99;
-  stroke-width: 0.8;
-}
-
-.ilu-huincha-marca {
-  stroke: rgb(47 55 66 / 0.45);
-  stroke-width: 0.8;
-  stroke-dasharray: 2 2;
-}
-
-.ilu-huincha-texto {
-  fill: var(--ink);
-  font-size: 8.5px;
-  font-weight: 600;
-  text-anchor: middle;
-}
 
 /* La semana de tu fecha, en el color de tu lana. */
-.ilu-huincha-fecha {
-  fill: var(--color-tema);
-  font-weight: 800;
-}
 
 /* Las manos, como siluetas de infografía: rosado fuerte (fantasía) plano, sin sombras, con un contorno fino. */
-.ilu-mano path {
-  fill: #f2559d;
-  stroke: #c93a7c;
-  stroke-width: 2.4;
-  stroke-linejoin: round;
-}
 
 /* La capa de arriba de la mano derecha, sin contorno: tapa las líneas donde los dedos se juntan con la mano. */
-.ilu-mano-relleno path {
-  stroke: none;
-}
-
-.ilu-hoja {
-  fill: url(#ilu-metal);
-  stroke: #5f6870;
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-}
-
-.ilu-mango {
-  fill: none;
-  stroke: var(--azul);
-  stroke-width: 7;
-  stroke-linecap: round;
-}
-
-.ilu-anillo {
-  fill: none;
-  stroke: var(--azul);
-  stroke-width: 6;
-}
-
-.ilu-eje {
-  fill: #d7dde2;
-  stroke: #5f6870;
-  stroke-width: 1.2;
-}
 
 /* Mitad derecha, paso 4: en qué fila del telar va; abajo, el telar. */
-.paso-telar {
-  display: flex;
-  align-items: center;
-  gap: calc(14px * var(--escala, 1));
-}
-
-.paso-telar .paso-numero {
-  flex: none;
-}
-
-.mini-telar-texto {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: calc(6px * var(--escala, 1)) calc(16px * var(--escala, 1));
-  margin: 0;
-  color: var(--ink);
-  line-height: 1.25;
-}
-
-.mini-telar-fila {
-  font-size: calc(32px * var(--escala, 1));
-  font-weight: 600;
-}
 
 /* "desde el cuadrado…", del mismo tamaño que la fila. */
-.mini-telar-desde {
-  font-size: calc(32px * var(--escala, 1));
-  font-weight: 600;
-}
-
-.mini-telar-texto strong {
-  color: var(--color-tema);
-}
 
 /* El telar de la instalación, grande: ocupa todo el espacio de las instrucciones. */
-.telar-grande {
-  flex: 1;
-  margin-top: calc(24px * var(--escala, 1)); /* el telar, bajo el paso 4 */
-  width: 100%;
-  min-height: 0;
-}
-
-.mini-marco {
-  fill: var(--patio-fill);
-  stroke: #ffffff;
-  stroke-width: 2.5;
-  filter: drop-shadow(0 1px 1px rgb(47 55 66 / 0.35));
-}
-
-.mini-urdimbre {
-  stroke: #ffffff;
-  stroke-width: 0.8;
-}
 
 /* La vuelta de la lana en el borde del telar, al pasar de una fila a la de abajo. */
-.lana-vuelta,
-.lana-vuelta-borde {
-  fill: none;
-}
-
-.lana-vuelta-borde {
-  stroke: var(--ink);
-}
-
-.mini-numero {
-  fill: var(--muted);
-  font-size: 18px;
-  font-weight: 600;
-  text-anchor: end;
-  dominant-baseline: central;
-}
 
 /* Los números de los cuadrados, arriba del telar: centrados en cada uno. */
-.mini-numero-cuadrado {
-  font-size: 13px;
-  text-anchor: middle;
-}
 
 /* Entre una fila del telar y la siguiente. */
-.mini-separador {
-  stroke: rgb(47 55 66 / 0.25);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 5;
-}
 
 /* Las tiras que ya están en el telar: tenues, para que se destaque la nueva. */
-.mini-tira {
-  opacity: 0.25;
-}
 
 /* La tira nueva: fuerte, con borde y sus semanas marcadas, y parpadea suave. */
-.mini-nueva .lana-color {
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
 
 .mini-nueva {
   animation: mini-parpadeo 1.4s ease-in-out infinite;
   filter: drop-shadow(0 2px 3px rgb(47 55 66 / 0.35));
-}
-
-.mini-semana {
-  stroke: rgb(255 255 255 / 0.7);
-  stroke-width: 1.2;
 }
 
 @keyframes mini-parpadeo {
@@ -1749,9 +956,11 @@ body[data-opcion="2"] .simbologia-telar {
 .recorte-mensaje {
   margin: 0;
   color: var(--azul);
-  font-size: calc(28px * var(--escala, 1)); /* los textos siguen la escala del lienzo, como el resto */
+  font-size: calc(30px * var(--escala, 1)); /* más grande que las instrucciones */
   font-weight: 600;
   line-height: 1.25;
+  white-space: nowrap; /* siempre en dos líneas (el corte lo pone js/recorte.js) */
+  text-align: left;
 }
 
 .recorte-mensaje strong {
@@ -1759,25 +968,6 @@ body[data-opcion="2"] .simbologia-telar {
 }
 
 /* "Simular interacción", arriba a la derecha de las instrucciones. */
-.boton-interaccion {
-  flex: none;
-  padding: calc(12px * var(--escala, 1)) calc(24px * var(--escala, 1));
-  border-color: var(--turquesa);
-  background: var(--turquesa);
-  color: #ffffff;
-  font-size: calc(18px * var(--escala, 1));
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.boton-interaccion:hover {
-  border-color: #137a76;
-  background: #137a76;
-}
-
-.simulacion[hidden] {
-  display: none;
-}
 
 /* Mientras se simula, las instrucciones se ven completas pero más chicas, arriba: conservan su tamaño de
    siempre (690 px de alto) y se achican a menos de la mitad; el espacio que dejan lo ocupa la mesa de corte. */
@@ -1791,362 +981,41 @@ body[data-opcion="2"] .simbologia-telar {
 }
 
 /* La simulación: la mesa con la grilla en zigzag y, al lado, el telar con velcros, a todo el ancho. */
-.simulacion {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  margin-top: calc(12px * var(--escala, 1));
-  padding-top: calc(12px * var(--escala, 1));
-  border-top: 1.5px dashed rgb(47 55 66 / 0.3);
-}
-
-.mesa-de-corte {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  touch-action: none; /* para arrastrar la lana con el dedo sin mover la página */
-  user-select: none;
-}
-
-.sim-mesa {
-  stroke: #7a5634;
-  stroke-width: 2;
-}
-
-.sim-papel {
-  fill: #fbf7f0;
-  stroke: #cfc4b2;
-}
 
 /* Las semanas de la grilla (el tono de cada mes lo pone js/simulacion.js). */
-.sim-casilla {
-  stroke: rgb(47 55 66 / 0.3);
-  stroke-width: 0.8;
-}
 
 /* Arriba de la grilla, mes a mes ("1 mes", "2 meses"… "1 año"). */
-.sim-texto-mes {
-  fill: var(--azul);
-  font-size: 11px;
-  font-weight: 800;
-  text-anchor: middle;
-}
-
-.sim-texto-semana {
-  fill: var(--ink);
-  font-size: 8.5px;
-  font-weight: 700;
-  text-anchor: middle;
-  dominant-baseline: central;
-  opacity: 0.75;
-}
-
-.sim-mes {
-  stroke: rgb(47 55 66 / 0.6);
-  stroke-width: 1.6;
-}
-
-.sim-ano {
-  stroke: var(--ink);
-  stroke-width: 2.6;
-}
-
-.sim-cero {
-  fill: var(--ink);
-}
-
-.sim-texto-cero {
-  fill: #ffffff;
-  font-size: 11px;
-  font-weight: 800;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-
-.sim-corte {
-  stroke: var(--ink);
-  stroke-width: 2.4;
-  stroke-dasharray: 4 3;
-}
-
-.sim-texto-fecha {
-  fill: var(--color-tema);
-  font-size: 12px;
-  font-weight: 800;
-  dominant-baseline: central;
-  text-anchor: middle;
-}
-
-.sim-lana,
-.sim-lana-hebras {
-  fill: none;
-  stroke-width: 11;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.sim-lana-hebras {
-  stroke: url(#sim-hebras);
-}
-
-.sim-suelta {
-  stroke-width: 8;
-}
 
 /* La punta de la lana: se toma para arrastrarla (late para que se note). */
-.sim-punta {
-  fill: rgb(255 255 255 / 0.35);
-  stroke-width: 3;
-  stroke-dasharray: 5 4;
-  cursor: grab;
-  animation: sim-latido 1.2s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.sim-arrastrando,
-.sim-arrastrando .sim-punta {
-  cursor: grabbing;
-}
 
 /* El aviso en el borde de afuera: ahí la lana da la vuelta si el pendiente es de más de un año. */
-.sim-texto-vuelta {
-  fill: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
 
 /* La tabla de corte verde, bajo la grilla y los ovillos. */
-.sim-tabla-fondo {
-  fill: #2f6f55;
-  stroke: #24573f;
-  stroke-width: 2;
-}
-
-.sim-tabla-fina {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.13);
-  stroke-width: 0.6;
-}
-
-.sim-tabla-marcada {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.32);
-  stroke-width: 0.9;
-}
-
-.sim-tabla-regla {
-  fill: none;
-  stroke: #f3e7a6;
-  stroke-width: 0.9;
-}
-
-.sim-tabla-diagonal {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.18);
-  stroke-width: 0.8;
-  stroke-dasharray: 6 4;
-}
-
-.sim-tabla-numero {
-  fill: #f3e7a6;
-  font-size: 8px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-
-.sim-tabla-numero-lado {
-  text-anchor: end;
-  dominant-baseline: central;
-}
 
 /* Los ovillos de colores, en la canasta: se toca uno para tomar su lana. */
-.sim-ovillo-marca {
-  fill: rgb(255 255 255 / 0.35);
-  stroke: var(--ink);
-  stroke-width: 2.5;
-  stroke-dasharray: 5 4;
-  opacity: 0;
-}
 
 /* Mientras no se elige ninguno, todos laten un poco para invitar a tomar uno. */
-.sim-sin-ovillo .sim-ovillo-marca {
-  opacity: 0.45;
-  animation: sim-destello 1.2s ease-in-out infinite;
-}
-
-.sim-ovillo-elegido .sim-ovillo-marca {
-  opacity: 1;
-  stroke-dasharray: none;
-}
 
 /* Bajo cada ovillo, su temática; el que está al lado del 0 no la muestra (taparía la grilla). */
-.sim-texto-ovillo {
-  fill: #ffffff;
-  font-size: 13px;
-  font-weight: 800;
-  text-anchor: middle;
-}
-
-.sim-ovillo-elegido .sim-texto-ovillo {
-  display: none;
-}
-
-.sim-ovillo {
-  cursor: grab;
-}
 
 /* La tijera: se arrastra hasta la lana para cortarla. */
-.sim-tijera {
-  cursor: grab;
-}
-
-.sim-tijera-zona {
-  fill: transparent;
-}
-
-.sim-hoja {
-  fill: url(#sim-metal);
-  stroke: #5f6870;
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-}
-
-.sim-mango {
-  fill: none;
-  stroke: var(--azul);
-  stroke-width: 7;
-  stroke-linecap: round;
-}
-
-.sim-anillo {
-  fill: none;
-  stroke: var(--azul);
-  stroke-width: 6;
-}
-
-.sim-eje {
-  fill: #d7dde2;
-  stroke: #5f6870;
-  stroke-width: 1.2;
-}
-
-.sim-cortada .sim-tijera {
-  cursor: default;
-}
 
 /* "Volver a empezar", abajo a la derecha de la simulación. */
-.simulacion-reiniciar {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  padding: calc(8px * var(--escala, 1)) calc(18px * var(--escala, 1));
-  font-size: calc(16px * var(--escala, 1));
-}
 
 /* La lana cortada se toma para llevarla al telar. */
-.sim-cortada .sim-pieza {
-  cursor: grab;
-}
 
 /* El tablero de tela del telar y sus filas de velcro (claro, con la costura punteada). */
-.sim-tablero {
-  stroke: #ddd3c1;
-  stroke-width: 1;
-}
-
-.sim-velcro {
-  fill: url(#sim-velcro);
-  stroke: #d2c7b3;
-  stroke-width: 1;
-  filter: drop-shadow(0 1px 0.6px rgb(47 55 66 / 0.18));
-}
-
-.sim-costura {
-  fill: none;
-  stroke: #c4b8a2;
-  stroke-width: 0.7;
-  stroke-dasharray: 2 2;
-}
 
 /* Semana a semana en el telar: una línea por semana sobre el velcro y, arriba, su número. */
-.sim-semana-telar {
-  fill: none;
-  stroke: rgb(47 55 66 / 0.28);
-  stroke-width: 0.8;
-}
-
-.sim-numero-semana {
-  fill: var(--azul);
-  font-size: 11px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-
-.sim-numero-fila {
-  fill: var(--azul);
-  font-weight: 800;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
 
 /* El nudo donde empieza cada lana (donde se une con la anterior). */
-.sim-nudo {
-  stroke: rgb(0 0 0 / 0.35);
-  stroke-width: 0.8;
-}
-
-.sim-vuelta {
-  fill: none;
-}
-
-.sim-tira-vieja {
-  opacity: 0.9;
-}
 
 /* Dónde va la lana nueva: punteado, latiendo hasta que se pegue. */
-.sim-destino rect,
-.sim-destino-vuelta {
-  fill: rgb(255 255 255 / 0.25);
-  stroke-width: 2.5;
-  stroke-dasharray: 6 4;
-}
-
-.sim-destino-vuelta {
-  fill: none;
-}
-
-.sim-destino:not(.sim-destino-listo) {
-  animation: sim-destello 1.2s ease-in-out infinite;
-}
-
-@keyframes sim-destello {
-  50% { opacity: 0.35; }
-}
-
-.sim-tira-nueva rect:not([fill]) {
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-
-@keyframes sim-latido {
-  50% { transform: scale(1.25); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sim-punta,
-  .sim-destino,
-  .sim-ovillo-marca { animation: none !important; }
-}
 
 .recorte-pasos {
   display: flex;
   flex-direction: column; /* los tres pasos, uno bajo el otro, bien separados */
-  gap: calc(40px * var(--escala, 1));
+  gap: calc(36px * var(--escala, 1));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2156,51 +1025,71 @@ body[data-opcion="2"] .simbologia-telar {
 .recorte-pasos li {
   display: flex;
   align-items: center;
-  gap: calc(14px * var(--escala, 1));
+  gap: calc(20px * var(--escala, 1));
+}
+
+/* Una línea entre una instrucción y la siguiente. */
+.recorte-pasos li + li {
+  padding-top: calc(36px * var(--escala, 1));
+  border-top: 1.5px solid rgb(47 55 66 / 0.25);
 }
 
 .paso-numero {
   display: grid;
   place-items: center;
-  width: calc(40px * var(--escala, 1));
-  height: calc(40px * var(--escala, 1));
+  width: calc(44px * var(--escala, 1));
+  height: calc(44px * var(--escala, 1));
   border-radius: 50%;
   background: var(--azul);
   color: var(--surface);
-  font-size: calc(20px * var(--escala, 1));
+  font-size: calc(21px * var(--escala, 1));
   font-weight: 700;
 }
 
-/* El ovillo de lana del color de la temática: un círculo con sus vueltas de hilo. */
+/* Un frasco de vidrio lleno de pelotitas del color de la temática. */
 .paso-muestra {
   flex: none;
-  width: calc(50px * var(--escala, 1));
-  height: calc(50px * var(--escala, 1));
-  border-radius: 50%;
-  background-image: repeating-linear-gradient(35deg, transparent 0 5px, rgb(255 255 255 / 0.35) 5px 6.5px),
-    repeating-linear-gradient(-55deg, transparent 0 7px, rgb(0 0 0 / 0.12) 7px 8.5px);
-  box-shadow: inset -4px -5px 8px rgb(0 0 0 / 0.2);
+  width: calc(62px * var(--escala, 1));
+  height: calc(62px * var(--escala, 1));
+}
+
+.frasco-tapa {
+  fill: #b98f63;
+  stroke: #6b5038;
+  stroke-width: 1;
+}
+
+.frasco-vidrio {
+  fill: rgb(255 255 255 / 0.35);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.frasco-pelotita {
+  fill: var(--color-tema);
+  stroke: rgb(58 34 15 / 0.35);
+  stroke-width: 0.5;
+}
+
+.frasco-brillo {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.7;
 }
 
 /* En el telar, sobre la tira nueva: el tiempo de su registro. */
-.mini-tiempo {
-  font-size: 15px;
-  font-weight: 700;
-}
 
 .paso-icono {
-  width: calc(60px * var(--escala, 1));
-  height: calc(60px * var(--escala, 1));
+  width: calc(62px * var(--escala, 1));
+  height: calc(62px * var(--escala, 1));
   fill: none;
   stroke: var(--ink);
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.paso-icono .paso-grilla {
-  stroke: var(--line);
-  stroke-width: 1.2;
 }
 
 .paso-icono .paso-flecha {
@@ -2220,13 +1109,7 @@ body[data-opcion="2"] .simbologia-telar {
   display: block;
   color: var(--muted);
   font-size: calc(17px * var(--escala, 1));
-  white-space: nowrap;
-}
-
-.recorte-aviso {
-  margin: 0;
-  color: var(--title);
-  font-size: calc(12px * var(--escala, 1));
+  white-space: normal;
 }
 
 .recorte-cuerpo {
@@ -2239,52 +1122,13 @@ body[data-opcion="2"] .simbologia-telar {
 }
 
 .recorte-listo {
-  align-self: flex-end;
+  align-self: flex-start; /* a la izquierda, justo bajo los pasos */
   white-space: nowrap;
-  margin-top: calc(18px * var(--escala, 1));
-  font-size: calc(15px * var(--escala, 1));
+  margin-top: calc(48px * var(--escala, 1));
+  font-size: calc(18px * var(--escala, 1));
 }
 
 /* Calibración */
-.calibrar {
-  position: fixed;
-  inset: 0;
-  z-index: 102;
-  display: grid;
-  place-items: center;
-  background: rgb(47 55 66 / 0.35);
-}
-
-.calibrar-caja {
-  display: grid;
-  gap: 14px;
-  max-width: 90vw;
-  padding: 24px 28px;
-  border-radius: 12px;
-  background: var(--bg);
-  color: var(--ink);
-}
-
-.calibrar-caja h2 {
-  margin: 0;
-  color: var(--azul);
-  font-size: 22px;
-}
-
-.calibrar-caja p {
-  margin: 0;
-}
-
-.calibrar-barra {
-  height: 24px;
-  background: var(--title);
-  border-radius: 2px;
-}
-
-.calibrar-botones {
-  display: flex;
-  gap: 10px;
-}
 
 /* El borde de ambas pantallas (el registro y las instrucciones de recorte), en línea segmentada, como la
    línea de corte de un molde. */
@@ -2306,4 +1150,219 @@ body[data-opcion="2"] .simbologia-telar {
   inset: calc(10px * var(--escala, 1));
   border-width: calc(3px * var(--escala, 1));
   opacity: 0.85; /* el margen de las instrucciones, bien marcado */
+}
+
+/* Un borde suave entre pelotitas que se montan, para que se lean como un montón. */
+.abalorio-cuerpo {
+  stroke: rgba(58, 34, 15, 0.35);
+  stroke-width: 0.6;
+  filter: saturate(0.8); /* pintura sobre madera: un poco menos viva */
+}
+
+/* Los palos donde se ensartan las pelotitas: uno por año (52). */
+.palos {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.palo-madera,
+.palo-base {
+  fill: #b98f63;
+}
+
+.palo-pelotita {
+  stroke: rgba(58, 34, 15, 0.35);
+  stroke-width: 0.6;
+}
+
+.palo-numero {
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+
+.palo-flecha {
+  fill: none;
+  stroke: var(--color-tema);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.palo-nota {
+  font-size: 15px;
+  font-style: italic;
+  text-anchor: middle;
+  fill: var(--ink);
+  opacity: 0.6;
+}
+
+.guirnalda-hilo {
+  fill: none;
+  stroke: #8a6a48;
+  stroke-width: 1.2;
+}
+
+.guirnalda-clavo {
+  fill: #6b5038;
+}
+
+.recorte-pasos li[hidden] {
+  display: none;
+}
+
+/* La guirnalda que aún se arma en el palo principal: hilo punteado y sus lugares vacíos. */
+.guirnalda-en-curso {
+  stroke-dasharray: 4 4;
+}
+
+.guirnalda-hueco {
+  fill: none;
+  stroke: #8a6a48;
+  stroke-width: 1;
+  opacity: 0.4;
+}
+
+.recorte-izquierda[hidden] {
+  display: none;
+}
+
+/* El tope blanco que cierra cada registro: un cilindro medio plano. */
+.tope {
+  fill: #ffffff;
+  stroke: #9aa3ad;
+  stroke-width: 0.8;
+}
+
+.paso-icono .paso-tope {
+  fill: #ffffff;
+}
+
+/* A la izquierda, bajo los pasos: el palo del año que se va rellenando. */
+.palo-actual {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.palo-actual[hidden],
+.palos[hidden] {
+  display: none;
+}
+
+/* Bajo el paso 1: las pelotitas que hay que tomar, en fila. */
+.paso-filita {
+  display: block;
+  max-width: 100%;
+  zoom: 1.1;
+  height: auto;
+  margin-top: calc(10px * var(--escala, 1));
+}
+
+/* Que los números e íconos de los pasos no se achiquen. */
+.recorte-pasos .paso-numero,
+.recorte-pasos .paso-icono {
+  flex: none;
+}
+
+/* El palo ocupa todo el alto de la pantalla de instrucciones, en la mitad derecha (también al lado del
+   título), para verse lo más grande posible. */
+.recorte-derecha {
+  position: absolute;
+  top: calc(24px * var(--escala, 1));
+  right: calc(88px * var(--escala, 1));
+  bottom: calc(24px * var(--escala, 1));
+  width: 42%;
+}
+
+/* Con "Visualizar abalorios", las guirnaldas usan todo el ancho bajo el título. */
+.viendo-guirnaldas .recorte-cuerpo {
+  display: flex;
+  flex-direction: column;
+}
+
+.viendo-guirnaldas .recorte-derecha {
+  position: static;
+  flex: 1;
+  width: auto;
+  order: -1;
+}
+
+.viendo-guirnaldas .recorte-listo {
+  align-self: flex-end;
+}
+
+.recorte-listo[hidden] {
+  display: none;
+}
+
+/* ---------- Antes de las instrucciones: ¿participa? ---------- */
+.en-compromiso .recorte-cabecera,
+.en-compromiso .recorte-cuerpo {
+  display: none;
+}
+
+.compromiso {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(80px * var(--escala, 1));
+  text-align: center;
+}
+
+.compromiso[hidden] {
+  display: none;
+}
+
+.compromiso-mensaje {
+  margin: 0;
+  color: var(--azul);
+  font-size: calc(40px * var(--escala, 1));
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.compromiso-mensaje strong {
+  color: var(--color-tema);
+}
+
+.compromiso-botones {
+  display: flex;
+  gap: calc(40px * var(--escala, 1));
+}
+
+.boton-compromiso {
+  width: calc(440px * var(--escala, 1));
+  padding: calc(28px * var(--escala, 1)) calc(36px * var(--escala, 1));
+  border: 2px solid var(--azul);
+  border-radius: calc(28px * var(--escala, 1));
+  font: inherit;
+  font-size: calc(24px * var(--escala, 1));
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.boton-compromiso-si {
+  background: var(--azul);
+  color: var(--surface);
+}
+
+.boton-compromiso-no {
+  background: transparent;
+  color: var(--azul);
+}
+
+.boton-compromiso:hover {
+  filter: brightness(1.08);
+}
+
+/* Bajo cada palo: cuántas de tus pelotitas van en él. */
+.palo-tuyas {
+  fill: var(--color-tema);
+  font-size: 12px;
 }

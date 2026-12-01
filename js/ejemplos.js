@@ -2,8 +2,7 @@
  * Respuestas de ejemplo para la maqueta (¿Qué tienes pendiente y hace cuánto lo pospones?), repartidas en todas las
  * temáticas y a lo largo de la jornada. Cada una dice cuánto tiempo lleva pospuesta ("lo pospuse dos meses").
  * Son frases largas, como se cuentan en voz alta. No corresponden a datos reales.
- * Se ven al activar "Simular registros" en la visualización; también fijan el alto de cada media hora
- * (el molde del telar), para que el telar y sus costuras tengan las mismas dimensiones en ambos modos.
+ * Se ven al activar "Simular registros" en la visualización.
  */
 
 // hora: hora del día con decimales (9.5 = 9:30). La temática se detecta del texto, como con los reales.

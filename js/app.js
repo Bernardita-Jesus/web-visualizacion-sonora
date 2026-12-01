@@ -1,8 +1,8 @@
 import { lanzarRespuesta } from './main.js';
-import { abrirCalibracion, mostrarRecorte } from './recorte.js';
+import { mostrarRecorte, pedirCompromiso, verGuirnaldas } from './recorte.js';
 import { diasPospuesto, guardarBorrador, guardarRespuesta, leerBorrador, limpiarDictado, temaPorId, tematicasDe, tiempoEnPalabras } from './respuestas.js';
 
-// Una sola pantalla: registro a la izquierda y visualización (el telar) a la derecha.
+// Una sola pantalla: registro a la izquierda y visualización (los abalorios) a la derecha.
 
 /* ---------- Formulario de registro ---------- */
 
@@ -17,31 +17,42 @@ function enviar() {
     aviso.textContent = 'Dicta tu pendiente antes de enviar.';
     return;
   }
-  // Sin el tiempo pospuesto no hay largo de lana que cortar: el registro no se incluye (y lo dictado se queda,
+  // Sin el tiempo pospuesto no hay cuántas pelotitas tomar: el registro no se incluye (y lo dictado se queda,
   // para que lo complete).
   if (diasPospuesto(texto) == null) {
     aviso.textContent = 'No se puede incluir el registro porque falta el tiempo pospuesto. Cuenta hace cuánto lo pospones (por ejemplo, "hace dos meses").';
     return;
   }
 
-  // Anónimo: solo se guarda el texto y la hora, nunca quién habla. La temática se detecta del texto.
-  const respuesta = guardarRespuesta(texto);
-  if (!respuesta) {
-    aviso.textContent = 'No se pudo guardar el pendiente en este navegador.';
-    return;
-  }
-
-  lanzarRespuesta(respuesta);
-  // Deja de escuchar sin que un resultado tardío vuelva a escribir en el campo ya limpio.
+  // Deja de escuchar sin que un resultado tardío vuelva a escribir en el campo.
   if (reconocimiento) reconocimiento.onresult = null;
   detenerDictado();
-  // Recién al enviar (ya registrado) se limpia lo dictado, para la siguiente persona.
+
+  // Antes de guardar, la persona decide si participa: solo si se compromete se guarda su registro y pasa
+  // a las instrucciones; si no, lo dictado se borra y no se agrega nada (ni datos ni abalorios).
+  pedirCompromiso(temaPorId(tematicasDe(texto)[0]), diasPospuesto(texto), {
+    si: () => {
+      // Anónimo: solo se guarda el texto y la hora, nunca quién habla. La temática se detecta del texto.
+      const respuesta = guardarRespuesta(texto);
+      if (!respuesta) {
+        aviso.textContent = 'No se pudo guardar el pendiente en este navegador.';
+        return false;
+      }
+      lanzarRespuesta(respuesta);
+      dejarListo();
+      // Las instrucciones: cuántas pelotitas tomar y dónde ensartarlas.
+      mostrarRecorte(respuesta);
+      return true;
+    },
+    no: dejarListo,
+  });
+}
+
+/** Limpia lo dictado para la siguiente persona (sin mensaje de agradecimiento). */
+function dejarListo() {
   limpiarCampo();
   estado.textContent = 'Aprieta el botón y cuenta tu pendiente.';
-  // Sin mensaje de agradecimiento: el registro queda limpio para la siguiente persona.
   aviso.textContent = '';
-  // La segunda instancia: las instrucciones para cortar la lana del largo de lo pospuesto.
-  mostrarRecorte(respuesta);
 }
 
 /** Vacía el campo y su borrador (solo al enviar o al presionar Eliminar). */
@@ -213,7 +224,7 @@ function colorearSegunTema() {
     nombre.style.color = tema.color;
     temaPrevioNombre.append(nombre);
   });
-  // Cuánto lleva pospuesto (el largo de su lana); si no se dice, el registro no se puede incluir.
+  // Cuánto lleva pospuesto (cuántas pelotitas); si no se dice, el registro no se puede incluir.
   const dias = diasPospuesto(texto);
   tiempoPrevio.textContent = dias == null
     ? 'Falta el tiempo pospuesto: sin él no se puede incluir el registro. Cuéntalo (por ejemplo, "hace dos meses").'
@@ -275,4 +286,4 @@ function ajustarLienzo() {
 ajustarLienzo();
 window.addEventListener('resize', ajustarLienzo);
 
-document.querySelector('#btn-calibrar').addEventListener('click', abrirCalibracion);
+document.querySelector('#btn-ver-abalorios').addEventListener('click', verGuirnaldas);
