@@ -73,8 +73,8 @@ body::after {
   gap: 0.75rem 2rem;
   /* Rectángulo horizontal de borde a borde, pegado arriba, con aire arriba y abajo. */
   padding: 40px 24px 36px;
-  border-bottom: 1px solid var(--ink);
-  background: var(--surface);
+  /* La línea de abajo llega justo hasta los abalorios del borde (sus centros, a 14 px de cada lado). */
+  background: linear-gradient(var(--ink), var(--ink)) bottom center / calc(100% - 28px) 1px no-repeat, var(--surface);
   transition: transform 0.7s ease;
 }
 
@@ -1125,20 +1125,20 @@ button:focus-visible {
   align-self: flex-start; /* a la izquierda, justo bajo los pasos */
   white-space: nowrap;
   margin-top: calc(48px * var(--escala, 1));
-  font-size: calc(18px * var(--escala, 1));
+  padding: calc(18px * var(--escala, 1)) calc(32px * var(--escala, 1));
+  font-size: calc(22px * var(--escala, 1));
 }
 
-/* Calibración */
-
-/* El borde de ambas pantallas (el registro y las instrucciones de recorte), en línea segmentada, como la
-   línea de corte de un molde. */
+/* El borde de ambas pantallas (el registro y las instrucciones): una hilera de abalorios blancos. */
 .lienzo::before,
 .recorte::before {
+  /* Blancas, montadas unas sobre otras, con solo el contorno de afuera marcado en el azul del texto (#2b4a7e).
+     Es un border-image: una pelotita justa en cada esquina y, en cada lado, las que calcen sin cortarse. */
   content: "";
   position: absolute;
   z-index: 1;
-  border: 2px dashed var(--ink);
-  opacity: 0.55;
+  border: 14px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38'%3E%3Ccircle cx='7' cy='7' r='6' fill='%232b4a7e' stroke='%232b4a7e' stroke-width='2.2'/%3E%3Ccircle cx='7' cy='19' r='6' fill='%232b4a7e' stroke='%232b4a7e' stroke-width='2.2'/%3E%3Ccircle cx='7' cy='31' r='6' fill='%232b4a7e' stroke='%232b4a7e' stroke-width='2.2'/%3E%3Ccircle cx='19' cy='7' r='6' fill='%232b4a7e' stroke='%232b4a7e' stroke-width='2.2'/%3E%3Ccircle cx='19' cy='31' r='6' fill='%232b4a7e' stroke='%232b4a7e' stroke-width='2.2'/%3E%3Ccircle cx='31' cy='7' r='6' fill='%232b4a7e' stroke='%232b4a7e' stroke-width='2.2'/%3E%3Ccircle cx='31' cy='19' r='6' fill='%232b4a7e' stroke='%232b4a7e' stroke-width='2.2'/%3E%3Ccircle cx='31' cy='31' r='6' fill='%232b4a7e' stroke='%232b4a7e' stroke-width='2.2'/%3E%3Ccircle cx='7' cy='7' r='6' fill='white'/%3E%3Ccircle cx='7' cy='19' r='6' fill='white'/%3E%3Ccircle cx='7' cy='31' r='6' fill='white'/%3E%3Ccircle cx='19' cy='7' r='6' fill='white'/%3E%3Ccircle cx='19' cy='31' r='6' fill='white'/%3E%3Ccircle cx='31' cy='7' r='6' fill='white'/%3E%3Ccircle cx='31' cy='19' r='6' fill='white'/%3E%3Ccircle cx='31' cy='31' r='6' fill='white'/%3E%3C/svg%3E") 14 round;
   pointer-events: none;
 }
 
@@ -1148,8 +1148,6 @@ button:focus-visible {
 
 .recorte::before {
   inset: calc(10px * var(--escala, 1));
-  border-width: calc(3px * var(--escala, 1));
-  opacity: 0.85; /* el margen de las instrucciones, bien marcado */
 }
 
 /* Un borde suave entre pelotitas que se montan, para que se lean como un montón. */
@@ -1365,4 +1363,23 @@ button:focus-visible {
 .palo-tuyas {
   fill: var(--color-tema);
   font-size: 12px;
+}
+
+/* En "Visualizar abalorios" no van las instrucciones (el hidden no gana sobre su display: flex). */
+.recorte-pasos[hidden] {
+  display: none;
+}
+
+/* Al lado de tus pelotitas en el palo: la llave y "Estos abalorios son tu registro". */
+.palo-llave {
+  fill: none;
+  stroke: var(--color-tema);
+  stroke-width: 1.5;
+}
+
+.palo-tu-registro {
+  fill: var(--color-tema);
+  font-size: 11px;
+  font-weight: 700;
+  dominant-baseline: middle;
 }

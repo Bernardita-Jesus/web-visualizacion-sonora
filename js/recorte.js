@@ -232,7 +232,7 @@ function dibujarPalo(pelotitas, desde, hasta) {
   const delAnio = (anio) => Array.from({ length: porPalo }, (_, j) => pelotitas[anio * porPalo + j]);
   // Todos los palos con la misma altura: la del que tiene más topes.
   const altoPalo = d * porPalo + alto * Math.max(...anios.map((a) => delAnio(a).filter((b) => b?.tope).length)) + 16;
-  paloActual.setAttribute('viewBox', `-42 -28 ${anios.length * paso} ${altoPalo + 70}`); // justo: así se ve lo más grande posible
+  paloActual.setAttribute('viewBox', `-42 -28 ${anios.length * paso + 96} ${altoPalo + 70}`); // a la derecha, el rótulo de tu registro // justo: así se ve lo más grande posible
   paloActual.replaceChildren();
   const defs = el('defs', {}, paloActual);
   const brillo = el('radialGradient', { id: 'palo-actual-brillo', cx: '0.38', cy: '0.32', r: '0.75' }, defs);
@@ -252,9 +252,11 @@ function dibujarPalo(pelotitas, desde, hasta) {
     const cuantas = el('text', { x, y: altoPalo + 40, class: 'palo-numero palo-tuyas' }, paloActual);
     cuantas.textContent = `${tuyas} ${tuyas === 1 ? 'tuya' : 'tuyas'}`;
     let y = altoPalo;
+    let [arriba, abajo] = [Infinity, -Infinity]; // dónde quedan tus pelotitas en este palo
     for (const b of cuentas) {
       const cy = y - d / 2;
       y -= d;
+      if (b?.nueva) [arriba, abajo] = [Math.min(arriba, cy - d / 2), Math.max(abajo, cy + d / 2)];
       if (!b) { el('circle', { cx: x, cy, r: d * 0.3, class: 'guirnalda-hueco' }, paloActual); continue; }
       const padre = b.nueva ? gNuevas : paloActual;
       el('circle', { cx: x, cy, r: d * 0.48, fill: b.color, class: 'palo-pelotita' }, padre);
@@ -263,6 +265,16 @@ function dibujarPalo(pelotitas, desde, hasta) {
         // El tope blanco, visto de lado: un cilindro ancho y plano sobre la última pelotita del registro.
         el('rect', { x: x - d * 0.6, y: y - alto, width: d * 1.2, height: alto, rx: alto * 0.4, class: 'tope' }, padre);
         y -= alto;
+      }
+    }
+    // Al lado de tus pelotitas: una llave y, en el último palo, "Estos abalorios son tu registro".
+    if (tuyas) {
+      const lx = x + d;
+      el('path', { d: `M${lx} ${arriba}h4V${abajo}h-4`, class: 'palo-llave' }, paloActual);
+      if (k === anios.length - 1) {
+        const rotulo = el('text', { x: lx + 9, y: (arriba + abajo) / 2, class: 'palo-tu-registro' }, paloActual);
+        el('tspan', { x: lx + 9, dy: '-0.2em' }, rotulo).textContent = 'Estos abalorios';
+        el('tspan', { x: lx + 9, dy: '1.2em' }, rotulo).textContent = 'son tu registro';
       }
     }
   });
@@ -274,14 +286,22 @@ export function verGuirnaldas() {
   const n = cargarRespuestas().reduce((suma, r) => suma + pelotitasDe(diasDeRespuesta(r)), 0);
   capa.style.removeProperty('--color-tema');
   capa.dataset.cm = String(n);
-  mensaje.replaceChildren('Así van quedando las guirnaldas: ', negrita(`${n} ${n === 1 ? 'pelotita' : 'pelotitas'}`), `, ${enAnios(n)}.`);
+  // Arriba: los años (guirnaldas completas) y las pelotitas, en total y las que van en el palo.
+  const anios = Math.floor(n / RECORTE.porPalo);
+  const resto = n % RECORTE.porPalo;
+  mensaje.replaceChildren(
+    negrita(`${anios} ${anios === 1 ? 'año' : 'años'}`), ` (${anios === 1 ? 'guirnalda' : 'guirnaldas'})`,
+    ' y ', negrita(`${resto} ${resto === 1 ? 'pelotita' : 'pelotitas'}`), ' en el palo',
+    document.createElement('br'),
+    negrita(`${n} ${n === 1 ? 'pelotita' : 'pelotitas'}`), ' en total');
   izquierda.hidden = true;
   paloActual.setAttribute('hidden', '');
   capa.classList.add('viendo-guirnaldas');
   capa.classList.remove('en-compromiso');
   compromiso.hidden = true;
   palos.removeAttribute('hidden');
-  botonListo.hidden = false; // aquí sí: para cerrar las guirnaldas
+  botonListo.hidden = false;
+  botonListo.textContent = 'Cerrar';
   capa.style.transition = 'none';
   capa.hidden = false;
   dibujarPalos(null);
@@ -347,7 +367,8 @@ export function mostrarRecorte(respuesta) {
   paloActual.removeAttribute('hidden');
   capa.classList.remove('viendo-guirnaldas');
   palos.setAttribute('hidden', ''); // solo el palo en que va este registro, no todas las guirnaldas
-  botonListo.hidden = true; // las instrucciones se cierran tocando la pantalla o solas
+  botonListo.hidden = false;
+  botonListo.textContent = 'Ya agregué mis abalorios y el tope del final'; // y vuelve al registro
   const tema = temaPorId(temaDeRespuesta(respuesta));
   const dias = diasDeRespuesta(respuesta);
   const n = pelotitasDe(dias);
