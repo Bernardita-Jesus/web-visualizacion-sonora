@@ -44,12 +44,11 @@ MONITOR_ALTO = dict(total=380, panel=305, marco=12, marco_inferior=26, base_alto
 FRASCO_ALTO, TAPA_ALTO = 180, 25
 MICROFONO_ALTO, MICROFONO_BOLA = 150, 55
 GROSOR_PLACA, ALTO_BASE, ALTO_DIAGONAL, BORDE_DIAGONAL = 6, 26, 14, 18
-PROFUNDIDAD_HUECO, MODULOS = 20, 6
+PROFUNDIDAD_HUECO, LARGO_UTIL = 20, 200     # LARGO_UTIL: lo que queda a la vista de cada módulo
 ALTO_ABALORIO, ALTO_TOPE = 10, 4
-LARGO_PALO = 52 * ALTO_ABALORIO + 15 * ALTO_TOPE + PROFUNDIDAD_HUECO + 10
-ALTO_MODULO = -(-LARGO_PALO // MODULOS)     # ceil, como en abalorios.scad
+MODULOS = -(-(52 * ALTO_ABALORIO + 15 * ALTO_TOPE) // LARGO_UTIL)   # ceil, como en abalorios.scad
 LARGO_ESPIGA = 10
-ALTO_PALO = ALTO_BASE - PROFUNDIDAD_HUECO + MODULOS * ALTO_MODULO + LARGO_ESPIGA  # desde la mesa hasta la punta
+ALTO_PALO = ALTO_BASE + MODULOS * LARGO_UTIL  # desde la mesa hasta la punta (el último tramo no lleva espiga)
 REGISTROS = [4, 9, 2, 13, 1, 8, 6, 9]       # los mismos registros de ejemplo de abalorios.scad
 
 # ---------- Dibujo ----------
