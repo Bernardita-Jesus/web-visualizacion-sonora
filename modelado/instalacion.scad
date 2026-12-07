@@ -17,19 +17,19 @@ con_persona = true;
 /* [Mesa] */
 largo_mesa = 1500;
 fondo_mesa = 700;
-alto_mesa = 750;
+alto_mesa = 730;
 grosor_cubierta = 30;
 zocalo = 60;              // el zócalo de abajo, un poco hacia adentro
 x_mesa = -350;            // centro de la mesa (a lo ancho del montaje)
 separacion_muro = 50;     // aire entre la línea de atrás y la mesa
 
 /* [Repisa y objetos] */
-alto_repisa = 250;        // sobre la cubierta de la mesa
-largo_repisa = 1400;      // centrada sobre la mesa (queda 5 cm de mesa a cada lado)
+alto_repisa = 300;        // sobre la cubierta de la mesa: deja el centro de la pantalla a ~126 cm del suelo
+largo_repisa = 1460;      // centrada sobre la mesa (queda 2 cm de mesa a cada lado)
 fondo_repisa = 280;
 grosor_repisa = 25;
 grosor_lateral = 25;      // las tablas que sostienen la repisa (en vez de patas): una a cada lado y una al medio
-entrada_lateral = 10;     // cuánto entran las tablas de los lados desde las puntas de la repisa
+entrada_lateral = 20;     // cuánto entran las tablas de los lados desde las puntas de la repisa
 // El monitor HP (16:9), con marco grueso, cuello corto y base redonda. Medido: 50,5 × 30,5 cm con el marco.
 ancho_pantalla = 505;     // ancho total, con el marco (medido)
 alto_pantalla = 305;      // alto del panel, con el marco (medido)

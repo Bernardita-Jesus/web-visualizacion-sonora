@@ -164,9 +164,9 @@ def ordenar(piezas):
 # Origen en el suelo, en la línea de atrás; -y hacia adelante (el público). Mesa: x de -1100 a 400.
 
 MX0, MX1, MY0, MY1 = -1100, 400, -750, -50     # la mesa
-ALTO_MESA = 752                                   # con la tela
+ALTO_MESA = 732                                   # con la tela
 # La repisa: 140 × 28 cm, centrada sobre la mesa, sostenida por tres tablas (los lados, 1 cm hacia adentro, y el medio).
-REPISA = dict(z=1002, x0=MX0 + 50, x1=MX1 - 50, y0=-330, y1=-50, grosor=25, tabla=25, entrada=10)
+REPISA = dict(z=ALTO_MESA + 300, x0=MX0 + 20, x1=MX1 - 20, y0=-330, y1=-50, grosor=25, tabla=25, entrada=20)
 CAJAS = dict(n=6, largo=520, fondo=270, alto=70, pared=5)   # las cajas de abalorios, contra el fondo de la repisa
 NEGRO_TOPE = "#1d1d1f"
 PALOS_X = [-1100 + 720 + i * 220 for i in range(4)]

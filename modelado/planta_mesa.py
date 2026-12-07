@@ -14,10 +14,10 @@ SALIDA = os.path.join(AQUI, "..", "renders")
 
 # ---------- Medidas (mm) ----------
 MESA = (1500, 700)
-REPISA_LARGO, REPISA_FONDO = 1400, 280
+REPISA_LARGO, REPISA_FONDO = 1460, 280
 REPISA_X0 = (MESA[0] - REPISA_LARGO) / 2     # centrada sobre la mesa
 GROSOR_LATERAL = 25          # las tablas que sostienen la repisa: una a cada lado y una al medio
-ENTRADA_LATERAL = 10         # las de los lados, 1 cm hacia adentro de las puntas
+ENTRADA_LATERAL = 20         # las de los lados, 2 cm hacia adentro de las puntas
 MONITOR = dict(x=REPISA_X0 + 80, ancho=505, grosor=50, base=190)   # x: desde el borde izquierdo de la mesa (8 cm de la punta de la repisa)
 CAJAS, LARGO_CAJAS, FONDO_CAJA = 6, 520, 270   # seis cajas juntas, contra el fondo de la repisa (de 28 cm)
 CAJA_ANCHO = LARGO_CAJAS / CAJAS
@@ -41,8 +41,8 @@ COLORES = ["#1f4fc8", "#3aa6e0", "#d62828", "#2e9d3f", "#e0a800"]   # azul, cele
 COLORES_CAJAS = COLORES + ["#1d1d1f"]   # la sexta caja: los topes negros (las separaciones)
 
 # Alturas (mm), para la vista frontal.
-ALTO_MESA, GROSOR_CUBIERTA, ZOCALO = 750, 30, 60
-ALTO_REPISA, GROSOR_REPISA = 250, 25        # la repisa: su cubierta queda 25 cm sobre la mesa
+ALTO_MESA, GROSOR_CUBIERTA, ZOCALO = 730, 30, 60
+ALTO_REPISA, GROSOR_REPISA = 300, 25        # la repisa: su cubierta queda 30 cm sobre la mesa
 MONITOR_ALTO = dict(total=380, panel=305, marco=12, marco_inferior=26, base_alto=12, cuello=70)
 ALTO_CAJA, PARED_CAJA = 70, 5
 MICROFONO_ALTO, MICROFONO_BOLA = 150, 55
@@ -240,7 +240,7 @@ def dibujar():
     add(f'<rect x="{ox - TELA_SOBRA}" y="{oy - TELA_SOBRA}" width="{W + 2 * TELA_SOBRA}" height="{H + 2 * TELA_SOBRA}" fill="{TELA}"/>')
     add(f'<rect x="{ox}" y="{oy}" width="{W}" height="{H}" fill="none" stroke="#6a6c72" stroke-width="1.5" stroke-dasharray="6 6"/>')
 
-    # Repisa (está encima, a 25 cm de la cubierta; sus tablas quedan debajo y no se ven desde arriba).
+    # Repisa (está encima, a 30 cm de la cubierta; sus tablas quedan debajo y no se ven desde arriba).
     add(f'<rect x="{ox + REPISA_X0}" y="{oy}" width="{REPISA_LARGO}" height="{REPISA_FONDO}" fill="#c9a27a" stroke="#8f6c47" stroke-width="1.5"/>')
 
     # Monitor: base redonda y el panel.

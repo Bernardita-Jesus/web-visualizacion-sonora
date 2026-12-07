@@ -14,12 +14,12 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(AQUI, "..", "renders")
 
 # ---------- Medidas (mm) ----------
-LARGO = 1400          # la cubierta
+LARGO = 1460          # la cubierta
 FONDO = 280
 GROSOR = 25           # de la cubierta
-ALTO = 250            # alto total, del escritorio a la cara de arriba de la cubierta
+ALTO = 300            # alto total, del escritorio a la cara de arriba de la cubierta
 GROSOR_TABLA = 25     # las tres tablas que la sostienen
-ENTRADA = 10          # las tablas de los lados, hacia adentro desde las puntas
+ENTRADA = 20          # las tablas de los lados, hacia adentro desde las puntas
 ALTO_TABLA = ALTO - GROSOR
 # Dónde empieza cada tabla, desde la punta izquierda: un lado, el medio (centrada) y el otro lado.
 TABLAS_X = [ENTRADA, (LARGO - GROSOR_TABLA) / 2, LARGO - ENTRADA - GROSOR_TABLA]
@@ -30,7 +30,7 @@ K = 0.75                           # escala de las vistas frontal y superior (px
 K_ISO = 0.36
 OX = 110                           # borde izquierdo de las vistas frontal y superior
 Y_FRONTAL = 250                    # la cara de arriba de la cubierta, en la vista frontal
-Y_SUPERIOR = 660                   # el borde de atrás, en la vista superior
+Y_SUPERIOR = 760                   # el borde de atrás, en la vista superior
 
 LINEA = "#3a3128"
 MADERA, MADERA_CANTO, MADERA_LADO = "#e2c39b", "#c9a27a", "#b48a5f"
@@ -189,7 +189,7 @@ def isometrica():
 # ---------- Rótulo y despiece ----------
 
 def despiece():
-    x, y = OX, 1100
+    x, y = OX, 1200
     texto(x, y - 20, "DESPIECE", tam=26, ancla="start", peso="bold")
     texto(x + 160, y - 20, "(medidas en mm)", tam=16, ancla="start", color="#8a7a68")
     cols = [("Pieza", 0), ("Cant.", 210), ("Largo", 280), ("Ancho", 360), ("Espesor", 440)]
