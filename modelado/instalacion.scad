@@ -1,6 +1,7 @@
 // Instalación: el módulo completo a escala real, para revisar medidas y sacar renders.
 //
-//   - mesa: el mesón de 150 × 70 cm, con la repisa, la pantalla, los frascos, el micrófono y el mouse.
+//   - mesa: el mesón de 150 × 70 cm, con la repisa, la pantalla, las cajas de abalorios, el micrófono y el
+//     mouse.
 //   - palos: los palos de abalorios (abalorios.scad), con su base en cruz, sobre la mesa.
 //   - bastidor: el marco de madera con las hileras de abalorios colgando.
 //   - persona: una figura de 1,65 m, solo para la escala.
@@ -24,8 +25,11 @@ separacion_muro = 50;     // aire entre la línea de atrás y la mesa
 
 /* [Repisa y objetos] */
 alto_repisa = 250;        // sobre la cubierta de la mesa
-fondo_repisa = 250;
+largo_repisa = 1400;      // centrada sobre la mesa (queda 5 cm de mesa a cada lado)
+fondo_repisa = 280;
 grosor_repisa = 25;
+grosor_lateral = 25;      // las tablas que sostienen la repisa (en vez de patas): una a cada lado y una al medio
+entrada_lateral = 10;     // cuánto entran las tablas de los lados desde las puntas de la repisa
 // El monitor HP (16:9), con marco grueso, cuello corto y base redonda. Medido: 50,5 × 30,5 cm con el marco.
 ancho_pantalla = 505;     // ancho total, con el marco (medido)
 alto_pantalla = 305;      // alto del panel, con el marco (medido)
@@ -34,9 +38,12 @@ marco_pantalla = 12;      // marco de los lados y de arriba
 marco_inferior = 26;      // la franja de abajo, más ancha (ahí va el logo)
 alto_pie = 75;            // del apoyo al borde de abajo del panel (38 cm de alto total, medido)
 diametro_base = 190;      // la base redonda
-diametro_frasco = 100;
-alto_frasco = 180;
-frascos = 5;
+// Las cajas de abalorios, una al lado de otra: una por categoría y la de los topes negros.
+cajas = 6;
+largo_cajas = 520;        // las seis juntas
+fondo_caja = 270;         // cabe en la repisa (28 cm), contra el fondo
+alto_caja = 70;
+pared_caja = 5;
 
 /* [Palos de abalorios] */
 palos = 4;
@@ -55,7 +62,8 @@ diametro_cuenta = 20;
 x_bastidor = 950;         // centro del bastidor
 y_bastidor = -420;        // qué tan adelante de la línea de atrás
 
-colores = ["#e07b39", "#2f6db0", "#d0477a", "#2fa3a0", "#3f9b55"]; // las cinco categorías
+colores = ["#1f4fc8", "#3aa6e0", "#d62828", "#2e9d3f", "#e0a800"]; // las cinco categorías: azul, celeste, rojo, verde y amarillo
+negro_tope = "#1d1d1f";   // la sexta caja: los topes (las separaciones)
 madera = "#c9a27a";
 madera_oscura = "#b98f63";
 
@@ -76,14 +84,16 @@ z_repisa = z_cubierta + alto_repisa;
 
 module repisa() {
     color(madera) translate([x_mesa, y_repisa, z_repisa - grosor_repisa / 2])
-        cube([largo_mesa, fondo_repisa, grosor_repisa], center = true);
-    for (s = [-1, 1])
-        color("#2b2b2b") translate([x_mesa + s * (largo_mesa / 2 - 60), y_repisa, z_cubierta])
-            translate([-10, -10, 0]) cube([20, 20, alto_repisa - grosor_repisa]);
+        cube([largo_repisa, fondo_repisa, grosor_repisa], center = true);
+    // Tres tablas bajo la cubierta, de todo el fondo de la repisa: una a cada lado (1 cm hacia adentro de
+    // las puntas) y una al medio.
+    for (s = [-1, 0, 1])
+        color(madera) translate([x_mesa + s * (largo_repisa / 2 - entrada_lateral - grosor_lateral / 2), y_repisa, z_cubierta])
+            translate([-grosor_lateral / 2, -fondo_repisa / 2, 0]) cube([grosor_lateral, fondo_repisa, alto_repisa - grosor_repisa]);
 }
 
 module pantalla() {
-    x = x_mesa - largo_mesa / 2 + 80 + ancho_pantalla / 2;
+    x = x_mesa - largo_repisa / 2 + 80 + ancho_pantalla / 2;
     translate([x, y_repisa, z_repisa]) {
         // La base redonda y el cuello corto, inclinado hacia atrás.
         color("#1b1b1d") cylinder(d = diametro_base, h = 12, $fn = 64);
@@ -102,14 +112,22 @@ module pantalla() {
     }
 }
 
-module frascos() {
-    // Hacia la derecha: el último frasco queda a 8 cm de la punta de la repisa.
-    x0 = x_mesa + largo_mesa / 2 - 80 - diametro_frasco / 2 - (frascos - 1) * (diametro_frasco + 30);
-    for (i = [0 : frascos - 1])
-        translate([x0 + i * (diametro_frasco + 30), y_repisa, z_repisa]) {
-            color(colores[i % len(colores)]) cylinder(d = diametro_frasco - 6, h = alto_frasco - 30, $fn = 40);
-            color("#ffffff", 0.35) cylinder(d = diametro_frasco, h = alto_frasco - 25, $fn = 40);
-            color(madera_oscura) translate([0, 0, alto_frasco - 25]) cylinder(d = diametro_frasco + 4, h = 25, $fn = 40);
+module cajas_abalorios() {
+    ancho = largo_cajas / cajas;
+    // Hacia la derecha: la última caja queda a 8 cm de la punta de la repisa. Van contra el fondo de la repisa.
+    x0 = x_mesa + largo_repisa / 2 - 80 - largo_cajas;
+    y0 = -separacion_muro - fondo_caja;
+    for (i = [0 : cajas - 1])
+        translate([x0 + i * ancho, y0, z_repisa]) {
+            // La caja abierta arriba.
+            color(madera_oscura) difference() {
+                cube([ancho, fondo_caja, alto_caja]);
+                translate([pared_caja, pared_caja, pared_caja]) cube([ancho - 2 * pared_caja, fondo_caja - 2 * pared_caja, alto_caja]);
+            }
+            // Los abalorios adentro, casi hasta el borde (la última, los topes negros).
+            color(i < len(colores) ? colores[i] : negro_tope)
+                translate([pared_caja, pared_caja, pared_caja])
+                    cube([ancho - 2 * pared_caja, fondo_caja - 2 * pared_caja, alto_caja - pared_caja - 15]);
         }
 }
 
@@ -179,7 +197,7 @@ color("#c9c9cf") translate([-1600, -2200, -40]) cube([3200, 2500, 40]);
 mesa();
 repisa();
 pantalla();
-frascos();
+cajas_abalorios();
 microfono_y_mouse();
 palos();
 bastidor();

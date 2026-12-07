@@ -1,5 +1,5 @@
 """Planimetría de la mesa (cubierta con una tela grafito hasta el suelo) con cotas, en vista superior y vista frontal (alineadas): la mesa, la repisa, el monitor,
-los frascos, el micrófono, el mouse con su mouse pad y los palos con su base en cruz.
+las cajas de abalorios, el micrófono, el mouse con su mouse pad y los palos con su base en cruz.
 
 Las medidas son las de instalacion.scad y abalorios.scad (en mm); si cambian allá, hay que cambiarlas acá.
 
@@ -14,12 +14,14 @@ SALIDA = os.path.join(AQUI, "..", "renders")
 
 # ---------- Medidas (mm) ----------
 MESA = (1500, 700)
-REPISA_FONDO = 250
-PATA_REPISA = 20             # patas de 20 × 20, a 60 mm de cada punta
-PATA_REPISA_DESDE_PUNTA = 60
-MONITOR = dict(x=80, ancho=505, grosor=50, base=190)   # x: desde el borde izquierdo de la mesa
-FRASCO_D, FRASCOS, FRASCO_PASO = 100, 5, 130
-FRASCO_X0 = MESA[0] - 80 - FRASCO_D / 2 - (FRASCOS - 1) * FRASCO_PASO   # el último a 8 cm de la punta derecha
+REPISA_LARGO, REPISA_FONDO = 1400, 280
+REPISA_X0 = (MESA[0] - REPISA_LARGO) / 2     # centrada sobre la mesa
+GROSOR_LATERAL = 25          # las tablas que sostienen la repisa: una a cada lado y una al medio
+ENTRADA_LATERAL = 10         # las de los lados, 1 cm hacia adentro de las puntas
+MONITOR = dict(x=REPISA_X0 + 80, ancho=505, grosor=50, base=190)   # x: desde el borde izquierdo de la mesa (8 cm de la punta de la repisa)
+CAJAS, LARGO_CAJAS, FONDO_CAJA = 6, 520, 270   # seis cajas juntas, contra el fondo de la repisa (de 28 cm)
+CAJA_ANCHO = LARGO_CAJAS / CAJAS
+CAJA_X0 = REPISA_X0 + REPISA_LARGO - 80 - LARGO_CAJAS   # la última a 8 cm de la punta derecha de la repisa
 MICROFONO = dict(x=120, y=500, lado=60)
 MOUSEPAD = dict(x=400, y=470, ancho=250, fondo=210, alto=3)   # x, y: su centro
 MOUSE = dict(ancho=62, largo=110, alto=38)                     # al centro del mouse pad
@@ -35,13 +37,14 @@ ABALORIO_D, AGUJERO_D = 20, 10.5
 TOPE_D = 30
 TELA = "#3d3f43"            # la tela grafito que cubre la mesa hasta el suelo
 TELA_SOBRA = 10             # cuánto sobresale la tela de cada borde de la mesa
-COLORES = ["#e07b39", "#2f6db0", "#d0477a", "#2fa3a0", "#3f9b55"]
+COLORES = ["#1f4fc8", "#3aa6e0", "#d62828", "#2e9d3f", "#e0a800"]   # azul, celeste, rojo, verde y amarillo
+COLORES_CAJAS = COLORES + ["#1d1d1f"]   # la sexta caja: los topes negros (las separaciones)
 
 # Alturas (mm), para la vista frontal.
 ALTO_MESA, GROSOR_CUBIERTA, ZOCALO = 750, 30, 60
 ALTO_REPISA, GROSOR_REPISA = 250, 25        # la repisa: su cubierta queda 25 cm sobre la mesa
 MONITOR_ALTO = dict(total=380, panel=305, marco=12, marco_inferior=26, base_alto=12, cuello=70)
-FRASCO_ALTO, TAPA_ALTO = 180, 25
+ALTO_CAJA, PARED_CAJA = 70, 5
 MICROFONO_ALTO, MICROFONO_BOLA = 150, 55
 GROSOR_PLACA, ALTO_BASE, ALTO_DIAGONAL, BORDE_DIAGONAL = 6, 26, 14, 18
 PROFUNDIDAD_HUECO, LARGO_UTIL = 20, 200     # LARGO_UTIL: lo que queda a la vista de cada módulo
@@ -144,10 +147,10 @@ def vista_frontal(ox):
         add(f'<line x1="{ox - 160 + i}" y1="{S}" x2="{ox - 160 + i - 20}" y2="{S + 20}" stroke="{LINEA}" stroke-width="0.8"/>')
 
     zr = ALTO_MESA + ALTO_REPISA   # cubierta de la repisa
-    # Atrás: patas y repisa, monitor y frascos.
-    for px in (PATA_REPISA_DESDE_PUNTA, W - PATA_REPISA_DESDE_PUNTA):
-        rect(ox + px - PATA_REPISA / 2, Y(zr - GROSOR_REPISA), PATA_REPISA, ALTO_REPISA - GROSOR_REPISA, "#2b2b2b")
-    rect(ox, Y(zr), W, GROSOR_REPISA, "#c9a27a", "#8f6c47", 1.5)
+    # Atrás: la repisa con sus tres tablas (los lados y el medio), el monitor y las cajas de abalorios.
+    for px in (REPISA_X0 + ENTRADA_LATERAL, (W - GROSOR_LATERAL) / 2, REPISA_X0 + REPISA_LARGO - ENTRADA_LATERAL - GROSOR_LATERAL):
+        rect(ox + px, Y(zr - GROSOR_REPISA), GROSOR_LATERAL, ALTO_REPISA - GROSOR_REPISA, "#c9a27a", "#8f6c47", 1.5)
+    rect(ox + REPISA_X0, Y(zr), REPISA_LARGO, GROSOR_REPISA, "#c9a27a", "#8f6c47", 1.5)
 
     m = MONITOR_ALTO
     mx = ox + MONITOR["x"] + MONITOR["ancho"] / 2
@@ -160,11 +163,11 @@ def vista_frontal(ox):
          m["panel"] - m["marco"] - m["marco_inferior"], "#efe6d6")
     add(f'<circle cx="{mx}" cy="{Y(z_panel + m["marco_inferior"] / 2)}" r="5" fill="#b8b8bc"/>')
 
-    for i in range(FRASCOS):
-        fx = ox + FRASCO_X0 + i * FRASCO_PASO
-        rect(fx - FRASCO_D / 2, Y(zr + FRASCO_ALTO - TAPA_ALTO), FRASCO_D, FRASCO_ALTO - TAPA_ALTO, COLORES[i], "#8f6c47", 1,
-             'fill-opacity="0.8" rx="6"')
-        rect(fx - FRASCO_D / 2 - 2, Y(zr + FRASCO_ALTO), FRASCO_D + 4, TAPA_ALTO, "#b98f63", "#8f6c47", 1, 'rx="3"')
+    for i in range(CAJAS):
+        cx = ox + CAJA_X0 + i * CAJA_ANCHO
+        rect(cx, Y(zr + ALTO_CAJA), CAJA_ANCHO, ALTO_CAJA, "#b98f63", "#8f6c47", 1)
+        rect(cx + PARED_CAJA, Y(zr + ALTO_CAJA - 15), CAJA_ANCHO - 2 * PARED_CAJA, ALTO_CAJA - 15 - PARED_CAJA,
+             COLORES_CAJAS[i])
 
     # La mesa.
     # La mesa, cubierta con la tela grafito hasta el suelo (con algunos pliegues).
@@ -200,7 +203,7 @@ def vista_frontal(ox):
                 rect(cx - ABALORIO_D / 2, Y(z + ALTO_ABALORIO), ABALORIO_D, ALTO_ABALORIO, COLORES[k % len(COLORES)],
                      "#3a3128", 0.4, 'rx="4"')
                 z += ALTO_ABALORIO
-            rect(cx - TOPE_D / 2, Y(z + ALTO_TOPE), TOPE_D, ALTO_TOPE, "#ffffff", "#9a9a9a", 0.6, 'rx="1.5"')
+            rect(cx - TOPE_D / 2, Y(z + ALTO_TOPE), TOPE_D, ALTO_TOPE, "#1d1d1f", "#5a5a5e", 0.6, 'rx="1.5"')
             z += ALTO_TOPE
 
     # ---------- Cotas ----------
@@ -217,9 +220,9 @@ def vista_frontal(ox):
     cota_v(Y(zr + m["total"]), S, ox - 150, cm(zr + m["total"]), x_ref=ox - 70)
     cota_v(Y(zr + m["total"]), Y(z_panel), x_panel + MONITOR["ancho"] + 45, cm(m["panel"]), x_ref=x_panel + MONITOR["ancho"])
     cota_h(x_panel, x_panel + MONITOR["ancho"], Y(zr + m["total"]) - 50, cm(MONITOR["ancho"]), y_ref=Y(zr + m["total"]))
-    # Frascos y micrófono.
-    f_ult = ox + FRASCO_X0 + (FRASCOS - 1) * FRASCO_PASO
-    cota_v(Y(zr + FRASCO_ALTO), Y(zr), f_ult + FRASCO_D / 2 + 45, cm(FRASCO_ALTO), x_ref=f_ult + FRASCO_D / 2)
+    # Cajas y micrófono.
+    c_fin = ox + CAJA_X0 + LARGO_CAJAS
+    cota_v(Y(zr + ALTO_CAJA), Y(zr), c_fin + 45, cm(ALTO_CAJA), x_ref=c_fin)
     z_mic = ALTO_MESA + MICROFONO_ALTO + MICROFONO_BOLA - 3
     cota_v(Y(z_mic), Y(ALTO_MESA), ox + mic["x"] + mic["lado"] / 2 + 40, cm(z_mic - ALTO_MESA), x_ref=ox + mic["x"] + mic["lado"] / 2)
     # Abajo: el largo de la mesa.
@@ -237,8 +240,8 @@ def dibujar():
     add(f'<rect x="{ox - TELA_SOBRA}" y="{oy - TELA_SOBRA}" width="{W + 2 * TELA_SOBRA}" height="{H + 2 * TELA_SOBRA}" fill="{TELA}"/>')
     add(f'<rect x="{ox}" y="{oy}" width="{W}" height="{H}" fill="none" stroke="#6a6c72" stroke-width="1.5" stroke-dasharray="6 6"/>')
 
-    # Repisa (está encima, a 25 cm de la cubierta; sus patas quedan debajo y no se ven desde arriba).
-    add(f'<rect x="{ox}" y="{oy}" width="{W}" height="{REPISA_FONDO}" fill="#c9a27a" stroke="#8f6c47" stroke-width="1.5"/>')
+    # Repisa (está encima, a 25 cm de la cubierta; sus tablas quedan debajo y no se ven desde arriba).
+    add(f'<rect x="{ox + REPISA_X0}" y="{oy}" width="{REPISA_LARGO}" height="{REPISA_FONDO}" fill="#c9a27a" stroke="#8f6c47" stroke-width="1.5"/>')
 
     # Monitor: base redonda y el panel.
     mx = ox + MONITOR["x"] + MONITOR["ancho"] / 2
@@ -246,10 +249,12 @@ def dibujar():
     add(f'<circle cx="{mx}" cy="{my}" r="{MONITOR["base"] / 2}" fill="#3a3a3c" stroke="#111" stroke-width="1"/>')
     add(f'<rect x="{ox + MONITOR["x"]}" y="{my - 40}" width="{MONITOR["ancho"]}" height="{MONITOR["grosor"]}" fill="#1d1d1f"/>')
 
-    # Frascos.
-    for i in range(FRASCOS):
-        fx = ox + FRASCO_X0 + i * FRASCO_PASO
-        add(f'<circle cx="{fx}" cy="{my}" r="{FRASCO_D / 2}" fill="{COLORES[i]}" fill-opacity="0.8" stroke="#8f6c47" stroke-width="4"/>')
+    # Cajas de abalorios: contra el fondo de la repisa.
+    for i in range(CAJAS):
+        cx = ox + CAJA_X0 + i * CAJA_ANCHO
+        add(f'<rect x="{cx}" y="{oy}" width="{CAJA_ANCHO}" height="{FONDO_CAJA}" fill="#b98f63" stroke="#8f6c47" stroke-width="1.5"/>')
+        add(f'<rect x="{cx + PARED_CAJA}" y="{oy + PARED_CAJA}" width="{CAJA_ANCHO - 2 * PARED_CAJA}" '
+            f'height="{FONDO_CAJA - 2 * PARED_CAJA}" fill="{COLORES_CAJAS[i]}"/>')
 
     # Micrófono, y el mouse sobre su mouse pad.
     m = MICROFONO
@@ -269,15 +274,21 @@ def dibujar():
     cota_h(ox, ox + W, oy + H + 150, f"{cm(W)}", y_ref=oy + H)
     cota_v(oy, oy + H, ox + W + 150, f"{cm(H)}", x_ref=ox + W)
     cota_v(oy, oy + REPISA_FONDO, ox + W + 70, f"{cm(REPISA_FONDO)}", x_ref=ox + W)
-    # Monitor y frascos (arriba).
+    # Monitor y cajas (arriba).
     y_c = oy - 110
-    cota_h(ox, ox + MONITOR["x"], y_c, cm(MONITOR["x"]), y_ref=my - 40)
+    r0, r1 = ox + REPISA_X0, ox + REPISA_X0 + REPISA_LARGO
+    cota_h(r0, r1, y_c - 60, cm(REPISA_LARGO), y_ref=oy)
+    cota_h(ox, r0, y_c, cm(REPISA_X0), y_ref=oy)
+    cota_h(r0, ox + MONITOR["x"], y_c, cm(MONITOR["x"] - REPISA_X0), y_ref=my - 40)
     cota_h(ox + MONITOR["x"], ox + MONITOR["x"] + MONITOR["ancho"], y_c, cm(MONITOR["ancho"]), y_ref=my - 40)
-    f0 = ox + FRASCO_X0 - FRASCO_D / 2
-    f1 = ox + FRASCO_X0 + (FRASCOS - 1) * FRASCO_PASO + FRASCO_D / 2
+    f0 = ox + CAJA_X0
+    f1 = ox + CAJA_X0 + LARGO_CAJAS
     cota_h(ox + MONITOR["x"] + MONITOR["ancho"], f0, y_c, cm(f0 - ox - MONITOR["x"] - MONITOR["ancho"]), y_ref=my)
     cota_h(f0, f1, y_c, cm(f1 - f0), y_ref=my)
-    cota_h(f1, ox + W, y_c, cm(ox + W - f1), y_ref=my)
+    cota_h(f1, r1, y_c, cm(r1 - f1), y_ref=my)
+    cota_h(r1, ox + W, y_c, cm(ox + W - r1), y_ref=oy)
+    # El fondo de las cajas (a la derecha de la repisa, por dentro de la cota de la repisa).
+    cota_v(oy, oy + FONDO_CAJA, f1 + 40, cm(FONDO_CAJA), x_ref=f1)
     # Micrófono, mouse y palos (abajo, a sus centros desde la izquierda).
     y_a = oy + H + 70
     p0 = ox + PALO_X0

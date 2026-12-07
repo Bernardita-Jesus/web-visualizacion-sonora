@@ -1,7 +1,7 @@
 // Abalorios: las piezas físicas de la instalación, para imprimir en 3D (o de guía para tornear en madera).
 //
 //   - abalorio: una pelotita con su agujero; cada una es una semana pospuesta.
-//   - tope: el cilindro blanco medio plano que cierra cada registro.
+//   - tope: el cilindro negro medio plano que cierra cada registro.
 //   - base: una placa en cruz para atornillar, con un cuello donde encaja el palo.
 //   - palo_1, palo_2, palo_3: los tramos del palo, con 20 cm para abalorios cada uno; encajados uno sobre otro
 //     forman el palo de un año. El 1 entra en la base (más largo y con el encaje ajustado a ella); el 3 es el
@@ -33,8 +33,8 @@ grosor_placa = 6;
 diametro_cuello = 26;     // el cilindro del centro que sujeta la varilla
 alto_base = 26;           // alto total: placa + cuello (ahí se apoya el primer abalorio)
 profundidad_hueco = 20;   // cuánto entra la varilla en la base (más hondo = más firme)
-holgura_base = 0.2;       // por lado, en el hueco de la base (no cambiar: la base ya está impresa así)
-holgura_palo_base = 0.05; // por lado, entre el tramo de abajo del palo 1 y ese hueco: el palo 1 va más grueso ahí
+grosor_encaje = 0.15;     // por lado, cuánto más grueso es el palo 1 en lo que entra en la base (10,3 mm; ya impreso así)
+holgura_base = 0.03;      // por lado, entre ese tramo del palo 1 y el hueco de la base (redondo y lado plano): justo
 diametro_tornillo = 4.5;  // agujeros para tornillos de 4 mm
 diametro_cabeza = 9;      // avellanado para la cabeza del tornillo (queda al ras)
 radio_esquinas = 5;       // redondeo de las puntas y de los rincones de la cruz
@@ -50,7 +50,7 @@ topes_por_anio = 15;      // espacio previsto para los topes de un año (uno por
 diametro_espiga = 5.4;    // la parte redonda, al centro
 ancho_quilla = 2.4;       // donde la quilla toca el lado plano
 largo_espiga = 10;        // más larga = los módulos quedan más derechos
-holgura_espiga = 0.08;    // por lado, entre la espiga y su hueco: justo, para que los módulos no queden sueltos
+holgura_espiga = 0.05;    // por lado, entre la espiga y su hueco: apretado, para que los módulos no queden sueltos
 chaflan_hueco = 0.5;      // la boca del hueco, abierta: la espiga entra fácil y las caras asientan planas
 ancho_corte = 1.5;        // el corte a lo largo: visto desde arriba, va del centro hasta el borde
 planado = 0.8;            // cuánto se aplana el lado opuesto al corte, para apoyar el módulo al imprimirlo acostado
@@ -101,6 +101,9 @@ module tope() {
     }
 }
 
+// El tramo del palo 1 que entra en la base: más grueso que el resto del palo.
+d_encaje = diametro_varilla + 2 * grosor_encaje;
+
 module base() {
     margen = diametro_cabeza / 2 + 4; // del tornillo a la punta del brazo
     difference() {
@@ -121,12 +124,13 @@ module base() {
             }
         }
         // El hueco del palo, con la misma forma del módulo (redondo con su lado plano): el primer módulo entra
-        // de una sola forma y su ranura queda alineada con la de la base.
+        // de una sola forma y su ranura queda alineada con la de la base. Calza justo con el tramo grueso del
+        // palo 1, también por el lado plano (si ahí queda holgura, el palo se mece).
         // Todo girado 90°: la ranura mira hacia atrás (hacia el brazo de atrás, +y).
         rotate([0, 0, 90]) translate([0, 0, alto_base - profundidad_hueco])
             linear_extrude(profundidad_hueco + 1)
                 intersection() {
-                    circle(d = diametro_varilla + 2 * holgura_base);
+                    circle(d = d_encaje + 2 * holgura_base);
                     translate([-(diametro_varilla / 2 - planado) - holgura_base, -diametro_varilla])
                         square([diametro_varilla * 2, diametro_varilla * 2]);
                 }
@@ -166,7 +170,6 @@ module modulo_palo(n) {
     alto_modulo = alto_tramo(n);
     inicial = n == 1;
     final = n == modulos;
-    d_encaje = diametro_varilla + 2 * (holgura_base - holgura_palo_base);
     difference() {
         union() {
             hull() {
@@ -212,7 +215,7 @@ module modulo_acostado(n) {
 
 // Registros de ejemplo: cuántas pelotitas tiene cada uno (después de cada uno va un tope).
 registros = [4, 9, 2, 13, 1, 8, 6, 9];
-colores = ["#e07b39", "#3f8f6b", "#2f6db0", "#c94f6d", "#8a6fc2", "#d8a531", "#4fb3b0", "#7a8c3a"];
+colores = ["#1f4fc8", "#3aa6e0", "#d62828", "#2e9d3f", "#e0a800"]; // azul, celeste, rojo, verde y amarillo
 
 
 // Cuánto suben las pelotitas y los topes antes del registro i.
@@ -230,7 +233,7 @@ module montaje() {
         for (j = [0 : registros[i] - 1])
             color(colores[i % len(colores)])
                 translate([0, 0, z0 + (j + 0.5) * alto_abalorio]) abalorio();
-        color("white")
+        color("#1d1d1f")
             translate([0, 0, z0 + registros[i] * alto_abalorio]) tope();
     }
 }

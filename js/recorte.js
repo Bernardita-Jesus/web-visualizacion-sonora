@@ -106,7 +106,7 @@ function dibujarPalos(respuesta) {
     const color = temaPorId(temaDeRespuesta(r)).color;
     const nueva = r.id === respuesta?.id;
     for (let i = pelotitas.length, n = i + pelotitasDe(diasDeRespuesta(r)); i < n; i++) pelotitas.push({ color, nueva });
-    pelotitas[pelotitas.length - 1].tope = true; // después de cada registro, un tope blanco
+    pelotitas[pelotitas.length - 1].tope = true; // después de cada registro, un tope negro
   }
   const porPalo = RECORTE.porPalo;
   const primeraNueva = pelotitas.findIndex((b) => b.nueva);
@@ -165,7 +165,7 @@ function dibujarPalos(respuesta) {
       el('circle', { cx, cy, r: d * 0.48, fill: b.color, class: 'palo-pelotita' }, padre);
       el('circle', { cx, cy, r: d * 0.48, fill: 'url(#palo-brillo)' }, padre);
       if (b.tope) {
-        // El tope: un cilindro blanco medio plano, visto de lado.
+        // El tope: un cilindro negro medio plano, visto de lado.
         const w = d * TOPE;
         const tx = x + w / 2;
         el('rect', { x: tx - w / 2, y: yDe(tx) - d * 0.55, width: w, height: d * 1.1, rx: w * 0.35, class: 'tope' }, padre);
@@ -222,7 +222,7 @@ function dibujarFilita(n, color) {
 
 /**
  * A la izquierda, el palo de un año: sus registros apilados de abajo hacia arriba, cada uno cerrado con su
- * tope blanco, y los lugares que faltan para llegar a 52. Las pelotitas nuevas parpadean.
+ * tope negro, y los lugares que faltan para llegar a 52. Las pelotitas nuevas parpadean.
  */
 function dibujarPalo(pelotitas, desde, hasta) {
   const porPalo = RECORTE.porPalo;
@@ -263,7 +263,7 @@ function dibujarPalo(pelotitas, desde, hasta) {
       el('circle', { cx: x, cy, r: d * 0.48, fill: b.color, class: 'palo-pelotita' }, padre);
       el('circle', { cx: x, cy, r: d * 0.48, fill: 'url(#palo-actual-brillo)' }, padre);
       if (b.tope) {
-        // El tope blanco, visto de lado: un cilindro ancho y plano sobre la última pelotita del registro.
+        // El tope negro, visto de lado: un cilindro ancho y plano sobre la última pelotita del registro.
         el('rect', { x: x - d * 0.6, y: y - alto, width: d * 1.2, height: alto, rx: alto * 0.4, class: 'tope' }, padre);
         y -= alto;
       }

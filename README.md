@@ -104,7 +104,7 @@ instancias:
    pospuesto"* y lo dictado se queda en el campo para completarlo.
 2. **Las instrucciones de recorte** (`js/recorte.js`): al enviar un testimonio aparece a pantalla completa
    un título, por ejemplo *"Tu pendiente de 3 meses fue clasificado como Vínculos, que corresponde al color
-   rosado"*, y debajo la pantalla se divide en dos mitades. A la izquierda, tres pasos (1. toma el ovillo de
+   rojo"*, y debajo la pantalla se divide en dos mitades. A la izquierda, tres pasos (1. toma el ovillo de
    lana de ese color; 2. apóyalo en la grilla; 3. recorre con la lana hasta tu fecha y luego córtalo) y un
    dibujo: sobre una mesa, una mano apoya la lana en la grilla y la otra la corta con una tijera; sobre la
    grilla, un papel marca las semanas ("1 semana", "2 semanas"…) y, con la línea de corte, dónde cortar. A la

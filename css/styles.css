@@ -1227,15 +1227,15 @@ button:focus-visible {
   display: none;
 }
 
-/* El tope blanco que cierra cada registro: un cilindro medio plano. */
+/* El tope negro que cierra cada registro: un cilindro medio plano. */
 .tope {
-  fill: #ffffff;
-  stroke: #9aa3ad;
+  fill: #1d1d1f;
+  stroke: #5a5a5e;
   stroke-width: 0.8;
 }
 
 .paso-icono .paso-tope {
-  fill: #ffffff;
+  fill: #1d1d1f;
 }
 
 /* A la izquierda, bajo los pasos: el palo del año que se va rellenando. */

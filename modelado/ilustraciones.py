@@ -23,7 +23,7 @@ TRAZO = "#2f2a26"
 MADERA = "#c9a27a"
 MADERA_CLARA = "#dcc3a0"
 TELA = "#3d3f43"
-COLORES = ["#e07b39", "#2f6db0", "#d0477a", "#2fa3a0", "#3f9b55"]
+COLORES = ["#1f4fc8", "#3aa6e0", "#d62828", "#2e9d3f", "#e0a800"]   # azul, celeste, rojo, verde y amarillo
 LUZ = (-0.45, -0.75, 0.95)
 
 # ---------- Vectores ----------
@@ -165,7 +165,10 @@ def ordenar(piezas):
 
 MX0, MX1, MY0, MY1 = -1100, 400, -750, -50     # la mesa
 ALTO_MESA = 752                                   # con la tela
-REPISA = dict(z=1000, y0=-300, y1=-50, grosor=25)
+# La repisa: 140 × 28 cm, centrada sobre la mesa, sostenida por tres tablas (los lados, 1 cm hacia adentro, y el medio).
+REPISA = dict(z=1002, x0=MX0 + 50, x1=MX1 - 50, y0=-330, y1=-50, grosor=25, tabla=25, entrada=10)
+CAJAS = dict(n=6, largo=520, fondo=270, alto=70, pared=5)   # las cajas de abalorios, contra el fondo de la repisa
+NEGRO_TOPE = "#1d1d1f"
 PALOS_X = [-1100 + 720 + i * 220 for i in range(4)]
 PALO_Y = -50 - 470
 REGISTROS = [[4, 9, 2, 13, 1, 8, 6, 9], [6, 3, 11, 5, 9, 2, 7, 9], [10, 2, 7, 4, 12, 6, 3, 8], [3, 8, 5, 9, 2, 11, 6, 8]]
@@ -215,31 +218,38 @@ def mesa(e):
         pliegues[nombre] = lin
     grupos.append(e.caja(MX0 - 10, MY0 - 10, 0, MX1 + 10, MY1 + 10, ALTO_MESA, TELA, lineas_frente=pliegues))
 
-    # La repisa: patas y tabla.
-    zr = REPISA["z"]
-    patas = []
-    for x in (MX0 + 60, MX1 - 60):
-        patas += e.caja(x - 10, -185, ALTO_MESA, x + 10, -165, zr - REPISA["grosor"], "#2b2b2b")
-    grupos.append(ordenar(patas))
-    grupos.append(e.caja(MX0, REPISA["y0"], zr - REPISA["grosor"], MX1, REPISA["y1"], zr, MADERA))
+    # La repisa: sus tres tablas (de la más lejana a la más cercana a la cámara) y la cubierta.
+    R = REPISA
+    zr = R["z"]
+    tablas = []
+    for x in (R["x0"] + R["entrada"], (R["x0"] + R["x1"] - R["tabla"]) / 2, R["x1"] - R["entrada"] - R["tabla"]):
+        piezas = e.caja(x, R["y0"], ALTO_MESA, x + R["tabla"], R["y1"], zr - R["grosor"], MADERA)
+        tablas.append((e.cam.proyectar((x + R["tabla"] / 2, R["y0"], ALTO_MESA))[2], ordenar(piezas)))
+    for _, t in sorted(tablas, key=lambda t: -t[0]):
+        grupos.append(t)
+    grupos.append(e.caja(R["x0"], R["y0"], zr - R["grosor"], R["x1"], R["y1"], zr, MADERA))
 
-    # El monitor HP: base redonda, cuello, panel y la pantalla con la interfaz.
-    mx = MX0 + 80 + 505 / 2
-    my = -175
+    # El monitor HP (a 8 cm de la punta izquierda de la repisa): base redonda, cuello, panel y la pantalla.
+    mx = R["x0"] + 80 + 505 / 2
+    my = (R["y0"] + R["y1"]) / 2
     mon = e.cilindro(mx, my, zr, zr + 12, 95, "#1b1b1d", n=36)
     mon += e.caja(mx - 35, my + 5, zr + 12, mx + 35, my + 30, zr + 115, "#2a2a2c")
     grupos.append(ordenar(mon))
     panel = e.caja(mx - 252.5, my - 30, zr + 75, mx + 252.5, my + 20, zr + 380, "#1d1d1f")
     grupos.append(ordenar(panel) + pantalla(e, mx, my - 30, zr + 75))
 
-    # Los frascos (con abalorios adentro), de atrás hacia adelante según la cámara.
-    frascos = []
-    x0 = MX1 - 80 - 50 - 4 * 130
-    for i in range(5):
-        fx = x0 + i * 130
-        frascos.append((e.cam.proyectar((fx, my, zr))[2], frasco(e, fx, my, zr, COLORES[i], i)))
-    for _, f in sorted(frascos, key=lambda t: -t[0]):
-        grupos.append(f)
+    # Las seis cajas de abalorios (la última, los topes negros), a 8 cm de la punta derecha de la repisa.
+    C = CAJAS
+    ancho = C["largo"] / C["n"]
+    x0 = R["x1"] - 80 - C["largo"]
+    cajas = []
+    for i in range(C["n"]):
+        cx = x0 + i * ancho
+        color = COLORES[i] if i < len(COLORES) else NEGRO_TOPE
+        piezas = caja_abalorios(e, cx, R["y1"] - C["fondo"], zr, ancho, color)
+        cajas.append((e.cam.proyectar((cx + ancho / 2, R["y1"] - C["fondo"] / 2, zr))[2], piezas))
+    for _, c in sorted(cajas, key=lambda t: -t[0]):
+        grupos.append(c)
 
     # Sobre la mesa: micrófono, mouse pad con el mouse, y los cuatro palos.
     sobre = []
@@ -264,29 +274,18 @@ def mouse(e, x, y, z):
     return ordenar(piezas)
 
 
-def frasco(e, x, y, z, color, semilla):
-    r, alto, tapa = 50, 155, 25
-    piezas = ordenar(e.cilindro(x, y, z, z + alto, r, color, n=28, trazo="#8f6c47"))
-    # Los abalorios que se ven por el vidrio: puntitos claros del lado que mira a la cámara.
-    rnd = random.Random(semilla)
-    h = e.cam.hacia_camara((x, y, z + alto / 2))
-    base = math.atan2(h[1], h[0])
-    puntos = []
-    for _ in range(46):
-        a = base + rnd.uniform(-1.25, 1.25)
-        zz = z + rnd.uniform(12, alto - 12)
-        p = (x + r * math.cos(a), y + r * math.sin(a), zz)
-        q = e.cam.proyectar(p)
-        rr = rnd.uniform(3.2, 5.2) * e.cam.escala(p)
-        col = rnd.choice(["#ffffff", "#ffffff", sombrear(color, 1.35), sombrear(color, 0.7)])
-        puntos.append(dict(tipo="circulo", prof=0, c=q[:2], r=rr, color=col, trazo="none", ancho=0, opac=0.9))
-    piezas += puntos
-    piezas += ordenar(e.cilindro(x, y, z + alto, z + alto + tapa, r + 3, "#b98f63", n=28, tapa="#c9a27a", trazo="#8f6c47"))
+def caja_abalorios(e, x, y, z, ancho, color):
+    """Una caja de madera, abierta arriba, llena de abalorios de un color (se ve el color por dentro del borde)."""
+    C = CAJAS
+    piezas = ordenar(e.caja(x, y, z, x + ancho, y + C["fondo"], z + C["alto"], "#b98f63", trazo="#6b4f33", ancho=0.9))
+    p = C["pared"]
+    piezas += ordenar(e.caja(x + p, y + p, z + C["alto"], x + ancho - p, y + C["fondo"] - p, z + C["alto"] + 1, color,
+                             trazo=sombrear(color, 0.6), ancho=0.6))
     return piezas
 
 
 def palo(e, x, y, z, registros):
-    """La base en cruz, el palo y sus abalorios con los topes blancos."""
+    """La base en cruz, el palo y sus abalorios con los topes negros."""
     piezas = ordenar(e.caja(x - 65, y - 15, z, x + 65, y + 15, z + 6, "#e9d2b3", trazo="#8f6c47", ancho=0.8)
                      + e.caja(x - 15, y - 65, z, x + 15, y + 65, z + 6, "#e9d2b3", trazo="#8f6c47", ancho=0.8))
     piezas += ordenar(e.cilindro(x, y, z + 6, z + 26, 13, "#dcc09b", n=20, trazo="#8f6c47", ancho=0.8))
@@ -297,7 +296,7 @@ def palo(e, x, y, z, registros):
         for _ in range(n):
             piezas += ordenar(e.cilindro(x, y, zz, zz + 10, 10, col, n=14, trazo=sombrear(col, 0.6), ancho=0.5))
             zz += 10
-        piezas += ordenar(e.cilindro(x, y, zz, zz + 4, 15, "#ffffff", n=18, trazo="#9a9a9a", ancho=0.5))
+        piezas += ordenar(e.cilindro(x, y, zz, zz + 4, 15, "#1d1d1f", n=18, trazo="#5a5a5e", ancho=0.5))
         zz += 4
     return piezas
 
