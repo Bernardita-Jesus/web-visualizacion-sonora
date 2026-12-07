@@ -96,10 +96,10 @@ export function horaDe(respuesta) {
  */
 // En este orden se desempata la clasificación (cuando un texto calza igual con dos temáticas).
 const POR_PRIORIDAD = [
-  { id: 'estudios', nombre: 'Estudios', color: '#e4572e', colorNombre: 'naranjo', raices: ['estudi', 'tesis', 'ramo', 'prueb', 'solemne', 'ayudantia', 'facu', 'u', 'examen', 'certamen', 'carrera', 'titul', 'universidad', 'clase', 'curso', 'entrega', 'taller', 'tarea', 'nota', 'semestre', 'profe', 'apunte', 'inform', 'investig', 'portafolio', 'bitacora', 'beca', 'intercambio'] },
+  { id: 'estudios', nombre: 'Estudios', color: '#e4572e', colorNombre: 'naranjo', raices: ['estudi', 'tesis', 'ramo', 'prueb', 'solemne', 'ayudantia', 'facu', 'u', 'certamen', 'carrera', 'titul', 'universidad', 'clase', 'curso', 'entrega', 'taller', 'tarea', 'nota', 'semestre', 'profe', 'apunte', 'inform', 'investig', 'portafolio', 'bitacora', 'beca', 'intercambio'] },
   { id: 'trabajo', nombre: 'Trabajo', color: '#1f5fd1', colorNombre: 'azul', raices: ['trabaj', 'pega', 'jef', 'pituto', 'pegita', 'chamba', 'turno', 'boleta', 'honorario', 'empleo', 'sueldo', 'cliente', 'oficina', 'contrato', 'renunci', 'practica', 'postul', 'curriculum', 'freelance', 'encargo', 'emprend', 'negocio', 'pyme', 'ahorr'] },
   { id: 'vinculos', nombre: 'Vínculos', color: '#e0317a', colorNombre: 'rosado', raices: ['mama', 'papa', 'padre', 'madre', 'herman', 'abuel', 'tata', 'mami', 'papi', 'mamit', 'papit', 'guagua', 'suegr', 'cunad', 'nieto', 'nieta', 'hijo', 'hija', 'familia', 'tia', 'tio', 'prim', 'sobrin', 'amig', 'pareja', 'polol', 'yunta', 'companer', 'compadre', 'amigui', 'cabros', 'carrete', 'junta', 'perdon', 'disculp', 'convers', 'hablar', 'hable', 'decirle', 'carta', 'llamar', 'llamad', 'relacion', 'amor', 'agradec', 'gracias', 'reencontr', 'visitar', 'escribirle', 'ex'] },
-  { id: 'salud', nombre: 'Salud', color: '#0a9a96', colorNombre: 'verde agua', raices: ['salud', 'medic', 'doctor', 'dentist', 'muela', 'kine', 'consultorio', 'cesfam', 'remedio', 'pastilla', 'ejercicio', 'gimnasio', 'gym', 'deporte', 'correr', 'nadar', 'natacion', 'dormir', 'dieta', 'comer', 'terapia', 'psicolog', 'cuerpo', 'peso', 'enferm', 'examenes', 'fumar'] },
+  { id: 'salud', nombre: 'Salud', color: '#0a9a96', colorNombre: 'verde agua', raices: ['salud', 'medic', 'doctor', 'dentist', 'muela', 'kine', 'consultorio', 'cesfam', 'remedio', 'pastilla', 'ejercicio', 'gimnasio', 'gym', 'deporte', 'correr', 'nadar', 'natacion', 'dormir', 'dieta', 'comer', 'terapia', 'psicolog', 'cuerpo', 'peso', 'enferm', 'fumar', 'sangre', 'orina', 'hemograma', 'laboratori', 'chequeo', 'vacun', 'hospital', 'clinic', 'urgencia', 'fonasa', 'isapre', 'tratamiento', 'cirugia', 'operacion', 'operarme', 'dolor', 'espalda', 'rodilla', 'diente', 'ortodonci', 'frenillo', 'bracket', 'oculist', 'oftalmolog', 'lentes', 'ginecolog', 'dermatolog', 'traumatolog', 'cardiolog', 'neurolog', 'otorrino', 'nutri', 'ecograf', 'mamograf', 'radiograf', 'resonancia', 'colesterol', 'glicemia', 'diabet', 'alergi', 'covid', 'pcr', 'ansiedad', 'depresion', 'yoga', 'pilates', 'medita'] },
   { id: 'hobbies', nombre: 'Pasatiempos', color: '#2e9d3f', colorNombre: 'verde', raices: ['hobby', 'hobbies', 'pasatiempo', 'dibuj', 'pintar', 'leer', 'lectura', 'novela', 'libro', 'banda', 'musica', 'tocar', 'guitarra', 'piano', 'instrumento', 'cantar', 'cocin', 'ceramica', 'tejer', 'bordar', 'foto', 'jardin', 'plantas', 'juego', 'serie', 'pelicula', 'bailar', 'baile', 'proyecto', 'construir', 'crear', 'idioma', 'ingles', 'viaj', 'mochile'] },
 ];
 
@@ -109,17 +109,41 @@ export const TEMATICAS = [...POR_PRIORIDAD].sort((a, b) => a.nombre.localeCompar
 const sinTildes = (texto) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
 /**
+ * Palabras que sirven para más de una temática ("examen" de cálculo o "exámenes" de sangre): se suman a
+ * la temática que el resto del texto ya delata. Antes se revisan sus pistas: si el texto calza con una,
+ * va a esa temática ("hacerme exámenes" es de salud: uno no se "hace" un examen de la u). Si nada de eso
+ * decide, van a la primera de su lista.
+ */
+const AMBIGUAS = [
+  {
+    raiz: 'examen',
+    temas: ['estudios', 'salud'],
+    // Se compara sin tildes: "hacerme", "hacerse", "me hago", "me hice", "que se haga"…
+    pistas: { salud: /\b(hacer(me|te|se|le|les|nos)|(me|te|se|le|les|nos) (hago|haces|hace|hacemos|hacen|haga|hagas|hagan|hice|hizo|hicieron|haria|hacia))\b/ },
+  },
+];
+
+/**
  * Temática de un pendiente (en una lista de una): la que más raíces reconoce. En empate gana la primera
  * de la lista ("entregar la práctica" queda en Estudios antes que en Trabajo).
  */
 export function tematicasDe(texto) {
-  const palabras = sinTildes(texto.toLowerCase()).split(/[^a-z0-9ñ]+/).filter(Boolean);
+  const normal = sinTildes(texto.toLowerCase());
+  const palabras = normal.split(/[^a-z0-9ñ]+/).filter(Boolean);
   // "ex" y otras raíces de 2 letras solo cuentan como palabra completa, para no confundir "examen" con "ex".
   const coincide = (palabra, raiz) => (raiz.length <= 2 ? palabra === raiz : palabra.startsWith(raiz));
-  const puntajes = POR_PRIORIDAD.map(({ id, raices }) => ({
+  const conteo = Object.fromEntries(POR_PRIORIDAD.map(({ id, raices }) => [
     id,
-    n: palabras.filter((palabra) => raices.some((raiz) => coincide(palabra, raiz))).length,
-  }))
+    palabras.filter((palabra) => raices.some((raiz) => coincide(palabra, raiz))).length,
+  ]));
+  // Las ambiguas se suman después: a la temática de su pista, o a la que ya va ganando entre las suyas.
+  for (const { raiz, temas, pistas = {} } of AMBIGUAS) {
+    const n = palabras.filter((palabra) => coincide(palabra, raiz)).length;
+    if (!n) continue;
+    const porPista = temas.find((id) => pistas[id]?.test(normal));
+    conteo[porPista ?? temas.reduce((mejor, id) => (conteo[id] > conteo[mejor] ? id : mejor))] += n;
+  }
+  const puntajes = POR_PRIORIDAD.map(({ id }) => ({ id, n: conteo[id] }))
     .filter(({ n }) => n > 0)
     .sort((a, b) => b.n - a.n); // sort es estable: en empate queda el orden de la lista
   if (puntajes.length) return [puntajes[0].id];

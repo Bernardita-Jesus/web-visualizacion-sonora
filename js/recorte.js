@@ -3,8 +3,8 @@ import { DIAS_SIN_DATO, cargarRespuestas, diasDeRespuesta, temaDeRespuesta, tema
 /*
  * Las instrucciones: después de dar su testimonio, la persona ve a pantalla completa en qué temática quedó
  * y de qué color es, cuántas pelotitas (abalorios) tomar: una por cada semana que lleva pospuesto (mínimo
- * una), y dónde van. Se ensartan desde arriba en el palo principal, que se llena con todos los testimonios,
- * uno tras otro. Cuando llega a 52 pelotitas (un año), esa tira se saca y se cuelga horizontal, como una
+ * una, máximo 52: menos de una semana cuenta como una y más de un año como un año), y dónde van. Se
+ * ensartan desde arriba en el palo principal, que se llena con todos los testimonios, uno tras otro. Cuando llega a 52 pelotitas (un año), esa tira se saca y se cuelga horizontal, como una
  * guirnalda, y se sigue en el palo vacío, que pasa a ser el principal.
  */
 
@@ -15,9 +15,10 @@ const RECORTE = {
   cerrarSola: 240, // segundos tras los que las instrucciones se cierran solas, si nadie aprieta el botón
 };
 
-/** Pelotitas para un pendiente: una por semana pospuesta (mínimo una). */
+/** Pelotitas para un pendiente: una por semana pospuesta, mínimo 1 (una semana) y máximo 52 (un año). */
 export function pelotitasDe(dias) {
-  return Math.max(1, Math.round((dias ?? DIAS_SIN_DATO) / RECORTE.diasPorPelotita));
+  const semanas = Math.round((dias ?? DIAS_SIN_DATO) / RECORTE.diasPorPelotita);
+  return Math.min(RECORTE.porPalo, Math.max(1, semanas));
 }
 
 /** "1 año y 13 pelotitas", "40 pelotitas", "2 años": las pelotitas contadas en años (palos llenos). */
@@ -381,7 +382,8 @@ export function mostrarRecorte(respuesta) {
   // Paso 1: cuántas pelotitas tomar. Paso 2: en qué palo ensartarlas.
   pasoTomar.replaceChildren('Toma ', negrita(`${n} ${n === 1 ? 'pelotita' : 'pelotitas'}`), ' de color ', negrita(tema.colorNombre));
   dibujarFilita(n, tema.color);
-  pasoCuenta.textContent = `${dias == null ? '1 semana' : tiempoEnPalabras(dias)} · una por semana · ${enAnios(n)}`;
+  const tope = Math.round((dias ?? 0) / RECORTE.diasPorPelotita) > RECORTE.porPalo ? ' (máximo un año)' : '';
+  pasoCuenta.textContent = `${dias == null ? '1 semana' : tiempoEnPalabras(dias)} · una por semana${tope} · ${enAnios(n)}`;
 
   capa.style.transition = 'none';
   capa.hidden = false;
