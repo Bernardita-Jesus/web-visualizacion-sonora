@@ -105,7 +105,9 @@ function dibujar(pendientes, nuevo) {
         const x = cx + radio * Math.cos(angulo) + azar(k * 3 + 1) * d * 0.25;
         const y = cy + radio * Math.sin(angulo) + azar(k * 7 + 2) * d * 0.25;
         const rb = r * (1 + azar(k * 5 + 3) * 0.2);
-        const b = el('g', { class: 'abalorio', style: `transform-origin: ${x}px ${y}px` }, tp);
+        const fuera = el('g', { class: 'abalorio', style: `transform-origin: ${x}px ${y}px` }, tp);
+        // Dentro, la pelotita se mece y gira un poquito, con el ritmo de su categoría (cada una desfasada).
+        const b = el('g', { class: `abalorio-gira vaiven-${grupo.tema.id}`, style: `animation-delay:${(azar(k * 23 + 8) * 6).toFixed(2)}s` }, fuera);
         el('circle', { cx: x, cy: y, r: rb, fill: grupo.tema.color, class: 'abalorio-cuerpo' }, b);
         el('circle', { cx: x, cy: y, r: rb, fill: 'url(#abalorio-veta)', transform: `rotate(${(azar(k * 11 + 4) * 120).toFixed(0)} ${x} ${y})` }, b);
         el('circle', { cx: x, cy: y, r: rb, fill: 'url(#abalorio-brillo)' }, b);
@@ -122,7 +124,7 @@ function dibujar(pendientes, nuevo) {
             transform: `rotate(${((lado * 180) / Math.PI).toFixed(0)} ${hx.toFixed(1)} ${hy.toFixed(1)})`,
           }, b);
         }
-        if (p === nuevo) nuevas.push(b);
+        if (p === nuevo) nuevas.push(fuera);
       }
       if (nuevas.length) aparecer(nuevas);
     }

@@ -23,7 +23,7 @@ TRAZO = "#2f2a26"
 MADERA = "#c9a27a"
 MADERA_CLARA = "#dcc3a0"
 TELA = "#3d3f43"
-COLORES = ["#1f4fc8", "#3aa6e0", "#d62828", "#2e9d3f", "#e0a800"]   # azul, celeste, rojo, verde y amarillo
+COLORES = ["#1d2f7a", "#3aa6e0", "#f07c1a", "#2e9d3f", "#e0a800"]   # azul oscuro, celeste, naranja, verde y amarillo
 LUZ = (-0.45, -0.75, 0.95)
 
 # ---------- Vectores ----------

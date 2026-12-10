@@ -1,4 +1,4 @@
-import { DIAS_SIN_DATO, cargarRespuestas, diasDeRespuesta, temaDeRespuesta, temaPorId, tiempoEnPalabras } from './respuestas.js';
+import { DIAS_SIN_DATO, cargarRespuestas, diasDeRespuesta, palabrasDeRespuesta, temaDeRespuesta, temaPorId, tiempoEnPalabras } from './respuestas.js';
 
 /*
  * Las instrucciones: después de dar su testimonio, la persona ve a pantalla completa en qué temática quedó
@@ -178,6 +178,140 @@ function dibujarPalos(respuesta) {
   return { pelotitas, enPalo: antes % porPalo, nuevasGuirnaldas, primeraGuirnalda: Math.floor(antes / porPalo) + 1, quedan: pelotitas.length % porPalo };
 }
 
+/* ---------- Visualizar abalorios: el hilo de un año ---------- */
+
+const HILO = {
+  ancho: 1600, // el hilo ocupa casi todo el ancho
+  margen: 50,
+  y: 400, // dónde va el hilo; arriba, las palabras clave
+  caida: 16, // cuánto cuelga al centro
+  tope: 0.45, // ancho del tope, en pelotitas
+  pausa: 5, // segundos entre un registro y el siguiente (lo que demora en entrar, más un respiro)
+};
+// Respuestas simuladas, para ver el hilo cuando todavía no hay registros (no son datos reales).
+const SIMULADAS = [
+  { tema: 'vinculos', dias: 35, palabras: ['llamar', 'abuela'] },
+  { tema: 'salud', dias: 60, palabras: ['exámenes', 'sangre'] },
+  { tema: 'estudios', dias: 21, palabras: ['entregar', 'informe'] },
+  { tema: 'trabajo', dias: 90, palabras: ['actualizar', 'currículum'] },
+  { tema: 'hobbies', dias: 14, palabras: ['guitarra'] },
+  { tema: 'vinculos', dias: 28, palabras: ['visitar', 'hermano'] },
+  { tema: 'salud', dias: 7, palabras: ['dentista'] },
+  { tema: 'estudios', dias: 42, palabras: ['terminar', 'tesis'] },
+  { tema: 'hobbies', dias: 21, palabras: ['pintar', 'cuadro'] },
+  { tema: 'trabajo', dias: 14, palabras: ['pedir', 'aumento'] },
+  { tema: 'vinculos', dias: 21, palabras: ['perdón', 'amiga'] },
+  { tema: 'salud', dias: 30, palabras: ['gimnasio'] },
+];
+const MAX_PALABRAS = 3; // las palabras clave que se muestran sobre cada registro
+let anioVisto = null; // el año que se está mirando (null: el último, el que se está armando)
+
+/**
+ * Un año en un hilo horizontal: sus registros entran uno tras otro por la derecha y se deslizan hacia la
+ * izquierda (el primero del año queda en el extremo izquierdo), cada uno con sus pelotitas y su tope negro, y arriba sus palabras clave. Un registro que
+ * empezó el año anterior sigue en este con las pelotitas que le quedaban. Lo que falta para 52 se ve vacío.
+ */
+function dibujarHilo() {
+  const porPalo = RECORTE.porPalo;
+  // Todos los registros en orden, con el lugar de sus pelotitas en la cuenta total.
+  // Si todavía no hay registros, se simulan.
+  const reales = cargarRespuestas();
+  const simulado = !reales.length;
+  const fuente = simulado
+    ? SIMULADAS
+    : reales.map((r) => ({ tema: temaDeRespuesta(r), dias: diasDeRespuesta(r), palabras: palabrasDeRespuesta(r) }));
+  const registros = [];
+  let total = 0;
+  for (const r of fuente) {
+    const n = pelotitasDe(r.dias);
+    const tema = temaPorId(r.tema);
+    registros.push({ desde: total, hasta: total + n, tema: tema.id, color: tema.color, palabras: r.palabras });
+    total += n;
+  }
+  const anios = Math.max(1, Math.ceil(total / porPalo));
+  // Parte en el año que se está armando; en la simulación, en el primero.
+  const anio = Math.min(anioVisto ?? (simulado ? 0 : anios - 1), anios - 1);
+  const inicio = anio * porPalo;
+  const fin = inicio + porPalo;
+  // Los registros de este año, cada uno con las pelotitas que caen en él.
+  const delAnio = registros
+    .filter((r) => r.hasta > inicio && r.desde < fin)
+    .map((r) => ({ ...r, n: Math.min(r.hasta, fin) - Math.max(r.desde, inicio), cierra: r.hasta <= fin, sigue: r.desde < inicio }));
+  const usadas = delAnio.reduce((sum, r) => sum + r.n, 0);
+
+  const { ancho, margen, y, caida, tope, pausa } = HILO;
+  const largo = ancho - 2 * margen;
+  const topes = delAnio.filter((r) => r.cierra).length;
+  const d = Math.min(28, (largo - 12) / (porPalo + tope * Math.max(topes, 8)));
+  const yDe = (x) => { const t = (x - margen) / largo; return y + caida * 4 * t * (1 - t); };
+
+  palos.replaceChildren();
+  const defs = el('defs', {}, palos);
+  const brillo = el('radialGradient', { id: 'hilo-brillo', cx: '0.38', cy: '0.32', r: '0.75' }, defs);
+  el('stop', { offset: '0', 'stop-color': '#fff6e6', 'stop-opacity': '0.45' }, brillo);
+  el('stop', { offset: '0.5', 'stop-color': '#fff6e6', 'stop-opacity': '0' }, brillo);
+  el('stop', { offset: '1', 'stop-color': '#3a220f', 'stop-opacity': '0.4' }, brillo);
+
+  // Arriba, centrado, el título: qué año es; a sus lados, flechas para ver los otros años.
+  const cabeza = el('g', { class: 'hilo-cabeza' }, palos);
+  const titulo = el('text', { x: ancho / 2, y: 48, class: 'hilo-anio' }, cabeza);
+  titulo.textContent = `Año ${anio + 1} de ${anios} · ${usadas} de ${porPalo} semanas · ${delAnio.length} ${delAnio.length === 1 ? 'registro' : 'registros'}${simulado ? ' (simulación)' : ''}`;
+  const mitad = (titulo.getComputedTextLength?.() || titulo.textContent.length * 16) / 2 + 36;
+  const flecha = (x, texto, destino) => {
+    const f = el('text', { x, y: 50, class: destino == null ? 'hilo-flecha apagada' : 'hilo-flecha' }, cabeza);
+    f.textContent = texto;
+    if (destino != null) f.addEventListener('click', () => { anioVisto = destino; dibujarHilo(); });
+  };
+  flecha(ancho / 2 - mitad, '‹', anio > 0 ? anio - 1 : null);
+  flecha(ancho / 2 + mitad, '›', anio < anios - 1 ? anio + 1 : null);
+
+  // El hilo, de clavo a clavo.
+  el('path', { d: `M${margen} ${y}Q${margen + largo / 2} ${y + caida * 2} ${margen + largo} ${y}`, class: 'guirnalda-hilo hilo-largo' }, palos);
+  el('circle', { cx: margen, cy: y, r: 4, class: 'guirnalda-clavo' }, palos);
+  el('circle', { cx: margen + largo, cy: y, r: 4, class: 'guirnalda-clavo' }, palos);
+
+  // Los registros entran uno tras otro por la derecha y se deslizan por el hilo hacia la izquierda, como
+  // pelotitas que caen por un palo: el primero del año llega hasta el extremo izquierdo y cada uno siguiente
+  // se detiene junto al anterior.
+  const derechaHilo = margen + largo - 8;
+  let x = margen + 8;
+  delAnio.forEach((r, i) => {
+    const izquierdaRegistro = x;
+    // Parte con su borde izquierdo en el extremo derecho del hilo.
+    const desde = (derechaHilo - izquierdaRegistro).toFixed(0);
+    const g = el('g', { class: 'hilo-registro', style: `--desde:${desde}px;animation-delay:${(i * pausa).toFixed(2)}s` }, palos);
+    for (let k = 0; k < r.n; k++) {
+      const cx = x + d / 2;
+      // Cada pelotita se mece un poquito, con el ritmo de su categoría (y en ola, según dónde está).
+      const vaiven = el('g', { class: `hilo-vaiven vaiven-${r.tema}`, style: `animation-delay:${(-cx / 90).toFixed(2)}s` }, g);
+      el('circle', { cx, cy: yDe(cx), r: d * 0.47, fill: r.color, class: 'palo-pelotita' }, vaiven);
+      el('circle', { cx, cy: yDe(cx), r: d * 0.47, fill: 'url(#hilo-brillo)' }, vaiven);
+      x += d;
+    }
+    if (r.cierra) {
+      const w = d * tope;
+      el('rect', { x, y: yDe(x + w / 2) - d * 0.55, width: w, height: d * 1.1, rx: w * 0.35, class: 'tope' }, g);
+      x += w;
+    }
+    // Arriba, sus palabras clave: inclinadas, desde el centro del registro. Viajan con él y van apareciendo
+    // mientras entra.
+    const centro = (izquierdaRegistro + x) / 2;
+    const palabras = r.palabras.slice(0, MAX_PALABRAS).join(' · ') + (r.sigue ? ' (sigue)' : '');
+    if (palabras.trim()) {
+      const p = el('g', { class: 'hilo-palabras', style: `animation-delay:${(i * pausa + 0.3).toFixed(2)}s` }, g);
+      el('line', { x1: centro, y1: yDe(centro) - d * 0.7, x2: centro, y2: yDe(centro) - d * 0.7 - 14, class: 'hilo-marca' }, p);
+      el('text', { x: centro, y: yDe(centro) - d * 0.7 - 20, transform: `rotate(-55 ${centro} ${yDe(centro) - d * 0.7 - 20})`, class: 'hilo-palabra' }, p).textContent = palabras;
+    }
+  });
+  // Lo que falta para completar el año: lugares vacíos, a la derecha.
+  for (let k = usadas; k < porPalo && x + d < margen + largo; k++) {
+    const cx = x + d / 2;
+    el('circle', { cx, cy: yDe(cx), r: d * 0.3, class: 'guirnalda-hueco' }, palos);
+    x += d;
+  }
+  palos.setAttribute('viewBox', `0 0 ${ancho} ${y + caida * 2 + 40}`);
+}
+
 const izquierda = capa.querySelector('.recorte-pasos'); // los pasos (el botón queda siempre)
 const botonListo = capa.querySelector('#btn-recorte-listo');
 
@@ -287,14 +421,7 @@ export function verGuirnaldas() {
   const n = cargarRespuestas().reduce((suma, r) => suma + pelotitasDe(diasDeRespuesta(r)), 0);
   capa.style.removeProperty('--color-tema');
   capa.dataset.cm = String(n);
-  // Arriba: los años (guirnaldas completas) y las pelotitas, en total y las que van en el palo.
-  const anios = Math.floor(n / RECORTE.porPalo);
-  const resto = n % RECORTE.porPalo;
-  mensaje.replaceChildren(
-    negrita(`${anios} ${anios === 1 ? 'año' : 'años'}`), ` (${anios === 1 ? 'guirnalda' : 'guirnaldas'})`,
-    ' y ', negrita(`${resto} ${resto === 1 ? 'pelotita' : 'pelotitas'}`), ' en el palo',
-    document.createElement('br'),
-    negrita(`${n} ${n === 1 ? 'pelotita' : 'pelotitas'}`), ' en total');
+  mensaje.replaceChildren(); // el título va sobre el hilo
   izquierda.hidden = true;
   paloActual.setAttribute('hidden', '');
   capa.classList.add('viendo-guirnaldas');
@@ -305,7 +432,8 @@ export function verGuirnaldas() {
   botonListo.textContent = 'Cerrar';
   capa.style.transition = 'none';
   capa.hidden = false;
-  dibujarPalos(null);
+  anioVisto = null; // parte en el año que se está armando
+  dibujarHilo();
   abrirCapa();
 }
 

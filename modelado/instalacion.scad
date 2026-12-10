@@ -62,7 +62,7 @@ diametro_cuenta = 20;
 x_bastidor = 950;         // centro del bastidor
 y_bastidor = -420;        // qué tan adelante de la línea de atrás
 
-colores = ["#1f4fc8", "#3aa6e0", "#d62828", "#2e9d3f", "#e0a800"]; // las cinco categorías: azul, celeste, rojo, verde y amarillo
+colores = ["#1d2f7a", "#3aa6e0", "#f07c1a", "#2e9d3f", "#e0a800"]; // las cinco categorías: azul oscuro, celeste, naranja, verde y amarillo
 negro_tope = "#1d1d1f";   // la sexta caja: los topes (las separaciones)
 madera = "#c9a27a";
 madera_oscura = "#b98f63";

@@ -13,7 +13,8 @@ verticales; cuando el hilo llega al borde da la vuelta, así que **el telar se a
 pospuesto**. No hay texto ni horas: solo hilo. El telar se teje lento, de a un pendiente, y al
 completarse sus hilos salen del cuadrado y forman un ovillo por temática (ver *Del telar a los ovillos*).
 Todos los relatos son anónimos: no se guarda quién habla, ni su voz, ni lo que dice. Del texto dictado solo
-se saca su temática y cuánto tiempo lleva pospuesto, y el texto se descarta.
+se saca su temática, cuánto tiempo lleva pospuesto y sus **palabras clave** (ver más abajo), y el texto se
+descarta.
 Sin dependencias ni paso de compilación: HTML, CSS, JavaScript (módulos ES) y SVG.
 
 ## Ejecutar en local
@@ -36,6 +37,7 @@ js/main.js          Visualización: el telar y la simbología de temáticas
 js/ovillos.js       Los ovillos: al completarse el telar, sus hilos salen y se enrollan por temática
 js/ejemplos.js      Pendientes de ejemplo (se ven con el botón Simular registros) y molde del telar
 js/respuestas.js    Guarda y lee las respuestas del registro (localStorage)
+js/inventario.js    Abalorios que hay por color: cuando se acaban, se detienen los registros
 js/audio.js         AudioEngine (micrófono / análisis); aún no se usa, queda para conectar audio real
 assets/             Imágenes, audios de ejemplo, fuentes
 ```
@@ -72,7 +74,10 @@ son **acumulativos**: cada pendiente dictado y cada respaldo que se sube se suma
 respaldo que se descarga trae siempre todo lo acumulado.
 
 - **Descargar respaldo:** descarga un **documento de texto** (`registros-pendientes-AAAA-MM-DD.txt`) con un
-  registro por línea: `fecha | temática | tiempo pospuesto`, por ejemplo `2026-11-05 18:57 | Vínculos | 3 semanas`.
+  registro por línea: `fecha y hora | temática | tiempo pospuesto | palabras clave`, por ejemplo
+  `2026-11-05 18:57:32 | Vínculos | 3 semanas | llamar, mamá`. La fecha va con segundos para que, al
+  subirlo, los registros (y sus abalorios) queden exactamente en el mismo orden; una línea sin fecha se
+  agrega al final.
   No trae lo que dijo cada persona, porque eso no se guarda. Las líneas que empiezan con `#` son explicaciones.
 - **Subir respaldo:** sube ese documento (o uno escrito a mano, con una línea por registro, como
   `Vínculos | 3 meses`, o un pendiente dicho con sus palabras, del que se saca la temática y el tiempo).
@@ -80,8 +85,9 @@ respaldo que se descarga trae siempre todo lo acumulado.
   repiten, así que se puede subir el mismo respaldo varias veces o en otro computador sin duplicar nada.
   También acepta una planilla CSV con una columna `texto`.
 
-Los registros guardados antes con su texto se convierten solos al abrir la página: se les saca la temática y
-el tiempo, y el texto se borra.
+Los registros guardados antes con su texto se convierten solos al abrir la página: se les saca la temática,
+el tiempo y las palabras clave, y el texto se borra. Los registros que se guardaron sin texto, antes de que
+existieran las palabras clave, quedan sin ellas.
 - **Borrar registros:** borra los registros de este navegador (pide confirmación). Conviene descargar
   el respaldo antes.
 
@@ -94,6 +100,45 @@ Para ajustar la visualización (`js/main.js`):
 - Temáticas, colores y palabras clave: `TEMATICAS` en `js/respuestas.js`.
 - Textos de ejemplo: `js/ejemplos.js`.
 
+## Palabras clave
+
+De cada registro se guardan sus palabras clave, para usarlas en la visualización final: las que dicen de qué
+se trata el pendiente. Por ejemplo, *"Hace dos meses que tengo pendiente hacerme los exámenes de sangre"*
+queda como `exámenes, sangre`, y *"eh, o sea, llevo un año sin llamar a mi mamá"* como `llamar, mamá`.
+
+- Se quitan las muletillas, las palabras de relleno (artículos, pronombres, "tengo", "quiero", "debería"…),
+  cómo se dice que se pospone ("pendiente", "pospongo"…) y el tiempo ("hace", "dos", "meses", "marzo"…), que
+  ya se guarda aparte. La lista está en `VACIAS` (`js/respuestas.js`).
+- Para que siga siendo anónimo, se quitan los **nombres propios**: las palabras con mayúscula en medio de una
+  frase ("con Javiera"). Un nombre al comienzo de una frase no se puede distinguir y sí se guardaría.
+- Se guardan en minúscula, con tildes, sin repetirse dentro del registro y en el orden en que se dijeron.
+- `palabrasClave()` (`js/respuestas.js`) devuelve todas las de los registros guardados, cuántas veces se
+  dijo cada una, en total y por temática, de la más dicha a la menos. Vienen también en el respaldo.
+
+## Abalorios disponibles
+
+En la instalación hay una cantidad fija de abalorios de cada color. La web lleva la cuenta de los que ya se
+registraron digitalmente: cada registro gasta una pelotita por semana pospuesta (de 1 a 52) del color de su
+temática, más un tope negro.
+
+| Color | Temática | Abalorios |
+|---|---|---|
+| Naranja | Vínculos | 100 (por confirmar) |
+| Amarillo | Estudios | 100 (por confirmar) |
+| Azul oscuro | Trabajo | 110 |
+| Celeste | Salud | 122 |
+| Verde | Pasatiempos | 100 |
+| Negro (topes) | uno por registro | 100 (por confirmar) |
+
+**Cuando se acaban, se detienen los registros.** Si un pendiente pide más abalorios de su color de los que
+quedan, ese pendiente no se registra y la web deja de recibir registros al instante, para todos los colores:
+el botón de dictar y el de enviar quedan desactivados y aparece *"Se acabaron los abalorios de color naranja.
+Los registros están cerrados."* Lo mismo pasa si un color o los topes llegan a cero. Para volver a abrir los
+registros (por ejemplo, después de reponer abalorios o de las pruebas antes del evento) se borran los
+registros desde el menú de respaldo.
+
+Las cantidades se cambian en `INVENTARIO` y `TOPES` (`js/inventario.js`). Un color en `null` no tiene límite.
+
 ## Recortar la tela (por ahora, sin telar)
 
 Por ahora **el telar queda escondido** (`MOSTRAR_TELAR = false` en `js/main.js`) y la página tiene dos
@@ -104,7 +149,7 @@ instancias:
    pospuesto"* y lo dictado se queda en el campo para completarlo.
 2. **Las instrucciones de recorte** (`js/recorte.js`): al enviar un testimonio aparece a pantalla completa
    un título, por ejemplo *"Tu pendiente de 3 meses fue clasificado como Vínculos, que corresponde al color
-   rojo"*, y debajo la pantalla se divide en dos mitades. A la izquierda, tres pasos (1. toma el ovillo de
+   naranja"*, y debajo la pantalla se divide en dos mitades. A la izquierda, tres pasos (1. toma el ovillo de
    lana de ese color; 2. apóyalo en la grilla; 3. recorre con la lana hasta tu fecha y luego córtalo) y un
    dibujo: sobre una mesa, una mano apoya la lana en la grilla y la otra la corta con una tijera; sobre la
    grilla, un papel marca las semanas ("1 semana", "2 semanas"…) y, con la línea de corte, dónde cortar. A la

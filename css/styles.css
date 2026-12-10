@@ -1383,3 +1383,128 @@ button:focus-visible {
   font-weight: 700;
   dominant-baseline: middle;
 }
+
+/* ---------- Visualizar abalorios: el hilo de un año ---------- */
+
+.hilo-anio {
+  font-size: 32px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--azul);
+}
+
+.hilo-flecha {
+  font-size: 40px;
+  text-anchor: middle;
+  font-weight: 600;
+  fill: var(--azul);
+  cursor: pointer;
+}
+
+.hilo-flecha.apagada {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.hilo-largo {
+  stroke-width: 1.8;
+}
+
+/* Cada registro entra desde la derecha, uno tras otro; sus palabras aparecen un poco después. */
+.hilo-registro {
+  opacity: 0;
+  animation: hilo-entra 4.5s cubic-bezier(0.3, 0.1, 0.3, 1) forwards;
+}
+
+/* Con "Visualizar abalorios", el título va sobre el hilo: no se usa el mensaje de arriba. */
+.viendo-guirnaldas .recorte-cabecera {
+  display: none;
+}
+
+.hilo-palabras {
+  opacity: 0;
+  animation: hilo-aparece 2.5s ease-out forwards;
+}
+
+.hilo-palabra {
+  font-size: 22px;
+  fill: var(--ink);
+}
+
+.hilo-marca {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+@keyframes hilo-entra {
+  from {
+    opacity: 0;
+    transform: translateX(var(--desde, 60px));
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hilo-aparece {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Las pelotitas se mecen y giran un poquito sobre el hilo, cada categoría con su propio ritmo. */
+.hilo-vaiven {
+  transform-box: fill-box; /* gira cada pelotita sobre su propio centro */
+  transform-origin: center;
+  animation: hilo-mece 3s ease-in-out infinite alternate;
+}
+
+
+/* Al lado del registro, cada pelotita del puñado se mece y gira un poquito sobre su centro. */
+.abalorio-gira {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: abalorio-mece 3s ease-in-out infinite alternate;
+}
+
+@keyframes abalorio-mece {
+  from {
+    transform: translate(-4px, -5.5px) rotate(-55deg);
+  }
+  to {
+    transform: translate(4px, 5.5px) rotate(55deg);
+  }
+}
+
+/* El ritmo de cada categoría (en el hilo y al lado del registro). */
+.vaiven-estudios { animation-duration: 2.6s; }
+.vaiven-trabajo { animation-duration: 3.4s; }
+.vaiven-vinculos { animation-duration: 2.9s; }
+.vaiven-salud { animation-duration: 3.8s; }
+.vaiven-hobbies { animation-duration: 2.3s; }
+
+@keyframes hilo-mece {
+  from {
+    transform: translateY(-2.5px) rotate(-18deg);
+  }
+  to {
+    transform: translateY(2.5px) rotate(18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hilo-registro,
+  .hilo-palabras {
+    opacity: 1;
+    animation: none;
+  }
+
+  .hilo-vaiven,
+  .abalorio-gira {
+    animation: none;
+  }
+}

@@ -1,9 +1,12 @@
 /**
  * Pendientes del modo registro. Son anónimos: no se guarda quién habla, ni su voz, ni lo que dice. Del
- * texto dictado solo se saca su temática y cuánto tiempo lleva pospuesto, y el texto se descarta. Se
- * guardan en el navegador (localStorage): solo se ven en el mismo computador o tablet.
+ * texto dictado solo se saca su temática, cuánto tiempo lleva pospuesto y sus palabras clave (sin nombres
+ * propios ni palabras de relleno), y el texto se descarta. Se guardan en el navegador (localStorage): solo
+ * se ven en el mismo computador o tablet.
  */
 const KEY = 'diseno-abierto:respuestas';
+/** Si se detuvieron los registros porque se acabaron los abalorios: el motivo (se borra con los registros). */
+export const CLAVE_CERRADO = 'diseno-abierto:registros-cerrados';
 
 // Borra las respuestas de prueba guardadas antes con la clave anterior.
 try {
@@ -12,19 +15,22 @@ try {
   // Sin acceso al almacenamiento: no hay nada que borrar.
 }
 
-/** Un registro: su temática y cuántos días lleva pospuesto, sacados del texto (que no se guarda). */
+/** Un registro: su temática, cuántos días lleva pospuesto y sus palabras clave, sacados del texto (que no se guarda). */
 function registroDe(texto, fecha) {
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     fecha,
     tema: tematicaDe(texto),
     dias: diasPospuesto(texto),
+    palabras: palabrasClaveDe(texto),
   };
 }
 
+/** Los registros guardados, siempre en el orden en que se hicieron (por fecha): así se ensartan los abalorios. */
 export function cargarRespuestas() {
   try {
-    return JSON.parse(localStorage.getItem(KEY)) ?? [];
+    const lista = JSON.parse(localStorage.getItem(KEY)) ?? [];
+    return lista.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
   } catch {
     return [];
   }
@@ -48,6 +54,27 @@ export const temaDeRespuesta = (respuesta) => temasDeRespuesta(respuesta)[0];
 export const temasDeRespuesta = (respuesta) => [respuesta.tema];
 /** Cuántos días lleva pospuesto (null si no lo dijo). */
 export const diasDeRespuesta = (respuesta) => respuesta.dias ?? null;
+/** Sus palabras clave (los registros anteriores a guardarlas no tienen). */
+export const palabrasDeRespuesta = (respuesta) => respuesta.palabras ?? [];
+
+/**
+ * Todas las palabras clave de los registros guardados, para la visualización final: cuántas veces se dijo
+ * cada una, en total y por temática, de la más dicha a la menos.
+ * [{ palabra: 'mamá', veces: 4, porTema: { vinculos: 4 } }, …]
+ */
+export function palabrasClave() {
+  const cuenta = new Map();
+  for (const r of cargarRespuestas()) {
+    const tema = temaPorId(temaDeRespuesta(r)).id;
+    for (const palabra of palabrasDeRespuesta(r)) {
+      const item = cuenta.get(palabra) ?? { palabra, veces: 0, porTema: {} };
+      item.veces += 1;
+      item.porTema[tema] = (item.porTema[tema] ?? 0) + 1;
+      cuenta.set(palabra, item);
+    }
+  }
+  return [...cuenta.values()].sort((a, b) => b.veces - a.veces || a.palabra.localeCompare(b.palabra, 'es'));
+}
 
 /* ---------- Borrador: lo dictado y aún no enviado no se pierde ---------- */
 
@@ -74,6 +101,7 @@ export function leerBorrador() {
 export function borrarRespuestas() {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(CLAVE_CERRADO); // con los registros borrados, los abalorios vuelven a estar todos
   } catch {
     // Sin acceso al almacenamiento: no hay nada que borrar.
   }
@@ -97,8 +125,8 @@ export function horaDe(respuesta) {
 // En este orden se desempata la clasificación (cuando un texto calza igual con dos temáticas).
 const POR_PRIORIDAD = [
   { id: 'estudios', nombre: 'Estudios', color: '#e0a800', colorNombre: 'amarillo', raices: ['estudi', 'tesis', 'ramo', 'prueb', 'solemne', 'ayudantia', 'facu', 'u', 'certamen', 'carrera', 'titul', 'universidad', 'clase', 'curso', 'entrega', 'taller', 'tarea', 'nota', 'semestre', 'profe', 'apunte', 'inform', 'investig', 'portafolio', 'bitacora', 'beca', 'intercambio'] },
-  { id: 'trabajo', nombre: 'Trabajo', color: '#1f4fc8', colorNombre: 'azul', raices: ['trabaj', 'pega', 'jef', 'pituto', 'pegita', 'chamba', 'turno', 'boleta', 'honorario', 'empleo', 'sueldo', 'cliente', 'oficina', 'contrato', 'renunci', 'practica', 'postul', 'curriculum', 'freelance', 'encargo', 'emprend', 'negocio', 'pyme', 'ahorr'] },
-  { id: 'vinculos', nombre: 'Vínculos', color: '#d62828', colorNombre: 'rojo', raices: ['mama', 'papa', 'padre', 'madre', 'herman', 'abuel', 'tata', 'mami', 'papi', 'mamit', 'papit', 'guagua', 'suegr', 'cunad', 'nieto', 'nieta', 'hijo', 'hija', 'familia', 'tia', 'tio', 'prim', 'sobrin', 'amig', 'pareja', 'polol', 'yunta', 'companer', 'compadre', 'amigui', 'cabros', 'carrete', 'junta', 'perdon', 'disculp', 'convers', 'hablar', 'hable', 'decirle', 'carta', 'llamar', 'llamad', 'relacion', 'amor', 'agradec', 'gracias', 'reencontr', 'visitar', 'escribirle', 'ex'] },
+  { id: 'trabajo', nombre: 'Trabajo', color: '#1d2f7a', colorNombre: 'azul oscuro', raices: ['trabaj', 'pega', 'jef', 'pituto', 'pegita', 'chamba', 'turno', 'boleta', 'honorario', 'empleo', 'sueldo', 'cliente', 'oficina', 'contrato', 'renunci', 'practica', 'postul', 'curriculum', 'freelance', 'encargo', 'emprend', 'negocio', 'pyme', 'ahorr'] },
+  { id: 'vinculos', nombre: 'Vínculos', color: '#f07c1a', colorNombre: 'naranja', raices: ['mama', 'papa', 'padre', 'madre', 'herman', 'abuel', 'tata', 'mami', 'papi', 'mamit', 'papit', 'guagua', 'suegr', 'cunad', 'nieto', 'nieta', 'hijo', 'hija', 'familia', 'tia', 'tio', 'prim', 'sobrin', 'amig', 'pareja', 'polol', 'yunta', 'companer', 'compadre', 'amigui', 'cabros', 'carrete', 'junta', 'perdon', 'disculp', 'convers', 'hablar', 'hable', 'decirle', 'carta', 'llamar', 'llamad', 'relacion', 'amor', 'agradec', 'gracias', 'reencontr', 'visitar', 'escribirle', 'ex'] },
   { id: 'salud', nombre: 'Salud', color: '#3aa6e0', colorNombre: 'celeste', raices: ['salud', 'medic', 'doctor', 'dentist', 'muela', 'kine', 'consultorio', 'cesfam', 'remedio', 'pastilla', 'ejercicio', 'gimnasio', 'gym', 'deporte', 'correr', 'nadar', 'natacion', 'dormir', 'dieta', 'comer', 'terapia', 'psicolog', 'cuerpo', 'peso', 'enferm', 'fumar', 'sangre', 'orina', 'hemograma', 'laboratori', 'chequeo', 'vacun', 'hospital', 'clinic', 'urgencia', 'fonasa', 'isapre', 'tratamiento', 'cirugia', 'operacion', 'operarme', 'dolor', 'espalda', 'rodilla', 'diente', 'ortodonci', 'frenillo', 'bracket', 'oculist', 'oftalmolog', 'lentes', 'ginecolog', 'dermatolog', 'traumatolog', 'cardiolog', 'neurolog', 'otorrino', 'nutri', 'ecograf', 'mamograf', 'radiograf', 'resonancia', 'colesterol', 'glicemia', 'diabet', 'alergi', 'covid', 'pcr', 'ansiedad', 'depresion', 'yoga', 'pilates', 'medita'] },
   { id: 'hobbies', nombre: 'Pasatiempos', color: '#2e9d3f', colorNombre: 'verde', raices: ['hobby', 'hobbies', 'pasatiempo', 'dibuj', 'pintar', 'leer', 'lectura', 'novela', 'libro', 'banda', 'musica', 'tocar', 'guitarra', 'piano', 'instrumento', 'cantar', 'cocin', 'ceramica', 'tejer', 'bordar', 'foto', 'jardin', 'plantas', 'juego', 'serie', 'pelicula', 'bailar', 'baile', 'proyecto', 'construir', 'crear', 'idioma', 'ingles', 'viaj', 'mochile'] },
 ];
@@ -186,6 +214,50 @@ const ELIMINADAS = ['uno-mismo', 'otros'];
 export const temaPorId = (id) =>
   TEMATICAS.find((tema) => tema.id === (RENOMBRADAS[id] ?? id)) ?? TEMATICAS.find((tema) => tema.id === TEMATICA_POR_DEFECTO);
 
+/* ---------- Palabras clave ---------- */
+
+// Palabras que no dicen de qué se trata el pendiente (se comparan sin tildes): artículos, pronombres,
+// verbos de relleno, cómo se dice que se pospone y el tiempo ("hace", "meses", "dos"…), que ya se guarda aparte.
+const VACIAS = new Set(`
+  a al algo alguien algun alguna algunas alguno algunos ante antes aqui asi aun bien cada casi como con contra
+  cual cuando cuanto de del desde donde dos durante el ella ellas ello ellos en entre era eran eres es esa esas
+  ese eso esos esta estaba estado estan estar estas este esto estos estoy fue fueron ha hace hacen hacer hacia
+  hago han has hasta hay he hecho hemos la las le les lo los mas me mi mis mismo mucho muchos muy nada ni
+  no nos nosotros nunca o otra otras otro otros para pero poco por porque pues que quien quiero se sea
+  ser si sido siempre sin sobre solo son su sus tal tambien tan tanto te tener tengo tenia ti tiene tienen
+  todavia todo todos tu tus un una unas uno unos usted ya yo y e u
+
+  debo deberia debia puedo pude podido quisiera queria quiere necesito necesitaba voy vas va iba ir
+  sigo sigue seguir tenido dejo deje dejado dejando cosa cosas tema temas vez veces ahora luego despues
+  hoy ayer manana igual bueno nose sabe se creo pendiente pendientes pospongo pospuse pospuesto posponer
+  posponiendo postergo postergue postergado postergar postergando aplazo aplazado atrasado llevo lleva
+  llevaba llevamos hacerme hacerlo hacerla hice dijo dice dicen dije fuera tenga tuve sido
+
+  dia dias semana semanas mes meses semestre semestres ano anos medio media vida rato tiempo par varios varias
+  una uno dos tres cuatro cinco seis siete ocho nueve diez once doce quince veinte treinta
+  enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre
+`.trim().split(/\s+/));
+
+/**
+ * Palabras clave de un pendiente: las que dicen de qué se trata ("llamar", "mamá", "exámenes", "sangre"),
+ * en minúscula, sin repetirse y en el orden en que se dijeron. Se quitan las palabras de relleno, los
+ * números y los nombres propios (con mayúscula en medio de una frase), para que el registro siga anónimo.
+ */
+export function palabrasClaveDe(texto) {
+  const claves = [];
+  const limpio = limpiarDictado(texto);
+  for (const m of limpio.matchAll(/\p{L}+/gu)) {
+    const original = m[0];
+    // Un nombre propio: con mayúscula y no al comienzo de una frase.
+    const antes = limpio.slice(0, m.index).trimEnd();
+    if (/^\p{Lu}/u.test(original) && antes && !/[.!?¿¡]$/.test(antes)) continue;
+    const palabra = original.toLowerCase();
+    if (palabra.length < 3 || VACIAS.has(sinTildes(palabra)) || claves.includes(palabra)) continue;
+    claves.push(palabra);
+  }
+  return claves;
+}
+
 /* ---------- Habla chilena: muletillas ---------- */
 
 // Muletillas que no aportan a la idea del pendiente (se quitan al guardar, como dice la bitácora).
@@ -262,26 +334,32 @@ export function tiempoEnPalabras(dias) {
 /* ---------- Respaldo: descargar los registros en un documento de texto y volver a subirlos ---------- */
 
 const dosCifras = (n) => String(n).padStart(2, '0');
-/** Fecha y hora local en el formato del respaldo: "2026-11-05 18:57". */
-const fechaLegible = (iso) => {
+/**
+ * Fecha y hora local en el formato del respaldo: "2026-11-05 18:57:32". Con los segundos, los registros vuelven
+ * a quedar en el mismo orden al subir el respaldo (y los abalorios se ensartan igual).
+ */
+const fechaLegible = (iso, segundos = true) => {
   const f = new Date(iso);
-  return `${f.getFullYear()}-${dosCifras(f.getMonth() + 1)}-${dosCifras(f.getDate())} ${dosCifras(f.getHours())}:${dosCifras(f.getMinutes())}`;
+  const hora = `${dosCifras(f.getHours())}:${dosCifras(f.getMinutes())}${segundos ? `:${dosCifras(f.getSeconds())}` : ''}`;
+  return `${f.getFullYear()}-${dosCifras(f.getMonth() + 1)}-${dosCifras(f.getDate())} ${hora}`;
 };
-// Un registro es el mismo si tiene la misma fecha (al minuto, como queda en el respaldo), temática y tiempo.
-const claveDe = (r) => `${fechaLegible(r.fecha)}|${r.tema}|${r.dias ?? ''}`;
+// Un registro es el mismo si tiene la misma fecha (al minuto), temática y tiempo, tal como quedan escritos en el
+// respaldo: así un registro y su copia leída de un archivo no se repiten.
+const claveDe = (r) => `${fechaLegible(r.fecha, false)}|${temaPorId(r.tema).id}|${tiempoEnPalabras(r.dias ?? null)}`;
 
 /**
  * Documento de texto con todos los registros guardados en este navegador: uno por línea, con su fecha, su
- * temática y cuánto tiempo lleva pospuesto ("2026-11-05 18:57 | Vínculos | 3 semanas"). No trae lo que
- * dijo cada persona: eso no se guarda. Las líneas que empiezan con # son explicaciones.
+ * temática, cuánto tiempo lleva pospuesto y sus palabras clave ("2026-11-05 18:57 | Vínculos | 3 semanas |
+ * llamar, mamá"). No trae lo que dijo cada persona: eso no se guarda. Las líneas que empiezan con # son
+ * explicaciones.
  */
-export function textoDeRespuestas() {
-  const lineas = cargarRespuestas().map((respuesta) =>
-    [fechaLegible(respuesta.fecha), temaPorId(temaDeRespuesta(respuesta)).nombre, tiempoEnPalabras(diasDeRespuesta(respuesta))].join(' | '));
+export function textoDeRespuestas(lista = cargarRespuestas()) {
+  const lineas = lista.map((respuesta) =>
+    [fechaLegible(respuesta.fecha), temaPorId(temaDeRespuesta(respuesta)).nombre, tiempoEnPalabras(diasDeRespuesta(respuesta)), palabrasDeRespuesta(respuesta).join(', ')].filter(Boolean).join(' | '));
   return [
     '# ¿Qué tienes pendiente y hace cuánto lo pospones? · Respaldo de los registros',
-    `# Descargado el ${fechaLegible(new Date().toISOString())} · ${lineas.length} ${lineas.length === 1 ? 'registro' : 'registros'}`,
-    '# Un registro por línea: fecha | temática | cuánto tiempo lo ha pospuesto.',
+    `# Descargado el ${fechaLegible(new Date().toISOString(), false)} · ${lineas.length} ${lineas.length === 1 ? 'registro' : 'registros'}`,
+    '# Un registro por línea, en el orden en que se hicieron: fecha y hora | temática | cuánto tiempo lo ha pospuesto | palabras clave.',
     '# Para agregar más, escribe una línea por registro (por ejemplo: "Vínculos | 3 meses", o un pendiente dicho con sus palabras).',
     '',
     ...lineas,
@@ -289,55 +367,75 @@ export function textoDeRespuestas() {
   ].join('\r\n');
 }
 
-/** Lee una línea del respaldo: "fecha | temática | tiempo", "temática | tiempo" o un pendiente con sus palabras. */
+/**
+ * Lee una línea del respaldo: "fecha | temática | tiempo | palabras clave", "temática | tiempo" o un
+ * pendiente con sus palabras. Las palabras clave son la última columna, cuando hay una después del tiempo.
+ */
 function leerLinea(linea) {
   const partes = linea.split(' | ').map((parte) => parte.trim());
   let fecha = null;
   let tema = null;
-  const coincide = partes[0].match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?$/);
+  const coincide = partes[0].match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
   if (partes.length > 1 && coincide) {
-    const [, a, m, d, h = '12', min = '00'] = coincide;
-    fecha = new Date(+a, +m - 1, +d, +h, +min).toISOString();
+    const [, a, m, d, h = '12', min = '00', seg = '00'] = coincide;
+    fecha = new Date(+a, +m - 1, +d, +h, +min, +seg).toISOString();
     partes.shift();
   }
   if (partes.length > 1 && temaPorNombre(partes[0])) tema = temaPorNombre(partes.shift());
-  return { fecha, tema, texto: partes.join(' | ').trim() };
+  const palabras = tema && partes.length > 1 ? partes.pop().split(',').map((p) => p.trim().toLowerCase()).filter(Boolean) : null;
+  return { fecha, tema, palabras, texto: partes.join(' | ').trim() };
 }
 
 /**
- * Suma a los registros de este navegador los de un respaldo: el documento de texto que se descarga (o uno
- * escrito a mano, una línea por testimonio) o una planilla CSV con una columna `texto`. Los datos se van
- * acumulando: los que ya estaban (mismo texto y fecha) no se repiten. Devuelve cuántos se agregaron y
- * cuántos ya estaban.
+ * Los registros de un respaldo: el documento de texto que se descarga (o uno escrito a mano, una línea por
+ * testimonio) o una planilla CSV con una columna `texto`. Del texto (o del tiempo escrito, "3 meses") se saca
+ * el tiempo pospuesto y las palabras clave; la temática y las palabras escritas mandan si las hay (son las que
+ * se detectaron al registrarlo). El texto no se guarda.
  */
-export function subirRespaldo(contenido) {
+export function registrosDeTexto(contenido) {
   const limpio = contenido.replace(/^\uFEFF/, '');
   const filas = esPlanilla(limpio) ? filasDePlanilla(limpio) : limpio.split(/\r?\n/)
     .map((linea) => linea.trim())
     .filter((linea) => linea && !linea.startsWith('#'))
     .map(leerLinea);
+  return filas.filter(({ texto }) => texto).map(({ texto, fecha, tema, palabras }) => {
+    const respuesta = registroDe(texto, fecha ?? new Date().toISOString());
+    if (tema) respuesta.tema = tema;
+    if (palabras) respuesta.palabras = palabras;
+    if (/^sin tiempo dicho$/i.test(texto)) respuesta.dias = null;
+    return respuesta;
+  });
+}
 
-  const respuestas = cargarRespuestas();
-  const vistos = new Set(respuestas.map(claveDe));
+/**
+ * Junta dos listas de registros sin repetir (mismo minuto, temática y tiempo), en orden de fecha. Devuelve la
+ * lista y cuántos de `nuevos` se agregaron y cuántos ya estaban.
+ */
+export function combinarRegistros(base, nuevos) {
+  const lista = [...base];
+  const vistos = new Set(lista.map(claveDe));
   let agregados = 0;
   let repetidos = 0;
-  for (const { texto, fecha: leida, tema } of filas) {
-    if (!texto) continue;
-    // Del texto (o del tiempo escrito, "3 meses") se saca el tiempo pospuesto; la temática escrita manda
-    // si la hay (es la que se detectó al registrarlo), si no se detecta del texto. El texto no se guarda.
-    const respuesta = registroDe(texto, leida ?? new Date().toISOString());
-    if (tema) respuesta.tema = tema;
-    if (/^sin tiempo dicho$/i.test(texto)) respuesta.dias = null;
-    if (vistos.has(claveDe(respuesta))) {
+  for (const r of nuevos) {
+    if (vistos.has(claveDe(r))) {
       repetidos += 1;
       continue;
     }
-    respuestas.push(respuesta);
-    vistos.add(claveDe(respuesta));
+    lista.push(r);
+    vistos.add(claveDe(r));
     agregados += 1;
   }
-  respuestas.sort((a, b) => a.fecha.localeCompare(b.fecha));
-  localStorage.setItem(KEY, JSON.stringify(respuestas));
+  lista.sort((a, b) => a.fecha.localeCompare(b.fecha));
+  return { lista, agregados, repetidos };
+}
+
+/**
+ * Suma a los registros de este navegador los de un respaldo. Los datos se van acumulando: los que ya
+ * estaban no se repiten. Devuelve cuántos se agregaron y cuántos ya estaban.
+ */
+export function subirRespaldo(contenido) {
+  const { lista, agregados, repetidos } = combinarRegistros(cargarRespuestas(), registrosDeTexto(contenido));
+  localStorage.setItem(KEY, JSON.stringify(lista));
   return { agregados, repetidos };
 }
 
@@ -411,7 +509,7 @@ try {
   const guardados = JSON.parse(localStorage.getItem(KEY)) ?? [];
   if (guardados.some((r) => 'texto' in r)) {
     const convertidos = guardados.map((r) =>
-      'texto' in r ? { id: r.id, fecha: r.fecha, tema: tematicaDe(r.texto), dias: diasPospuesto(r.texto) } : r);
+      'texto' in r ? { id: r.id, fecha: r.fecha, tema: tematicaDe(r.texto), dias: diasPospuesto(r.texto), palabras: palabrasClaveDe(r.texto) } : r);
     localStorage.setItem(KEY, JSON.stringify(convertidos));
   }
 } catch {

@@ -1,4 +1,5 @@
-import { lanzarRespuesta } from './main.js';
+import { cerrarSiNoCabe, motivoCierre } from './inventario.js';
+import { alCambiarPendientes, lanzarRespuesta } from './main.js';
 import { mostrarRecorte, pedirCompromiso, verGuirnaldas } from './recorte.js';
 import { diasPospuesto, guardarBorrador, guardarRespuesta, leerBorrador, limpiarDictado, temaPorId, tematicasDe, tiempoEnPalabras } from './respuestas.js';
 
@@ -13,6 +14,10 @@ const aviso = document.querySelector('#registro-aviso');
 function enviar() {
   // Se guarda sin muletillas del habla chilena ("eh", "o sea", "cachai", "po"…).
   const texto = limpiarDictado(campo.value);
+  if (motivoCierre()) {
+    mostrarCierre();
+    return;
+  }
   if (!texto) {
     aviso.textContent = 'Dicta tu pendiente antes de enviar.';
     return;
@@ -27,6 +32,14 @@ function enviar() {
   // Deja de escuchar sin que un resultado tardío vuelva a escribir en el campo.
   if (reconocimiento) reconocimiento.onresult = null;
   detenerDictado();
+
+  // Si este pendiente pide más abalorios de los que quedan de su color, no se registra y se detienen los
+  // registros al instante.
+  if (cerrarSiNoCabe(tematicasDe(texto)[0], diasPospuesto(texto))) {
+    limpiarCampo();
+    mostrarCierre();
+    return;
+  }
 
   // Antes de guardar, la persona decide si participa: solo si se compromete se guarda su registro y pasa
   // a las instrucciones; si no, lo dictado se borra y no se agrega nada (ni datos ni abalorios).
@@ -53,6 +66,27 @@ function dejarListo() {
   limpiarCampo();
   estado.textContent = 'Aprieta el botón y cuenta tu pendiente.';
   aviso.textContent = '';
+  mostrarCierre();
+}
+
+/* ---------- Se acabaron los abalorios: se detienen los registros ---------- */
+
+const botonEnviar = form.querySelector('.boton-enviar');
+
+/** Con los registros detenidos no se puede dictar ni enviar; al borrar los registros se vuelve a abrir. */
+function mostrarCierre() {
+  const motivo = motivoCierre();
+  if (motivo && escuchando) detenerDictado();
+  botonDictar.disabled = Boolean(motivo);
+  botonEnviar.disabled = Boolean(motivo);
+  form.classList.toggle('cerrado', Boolean(motivo));
+  if (motivo) {
+    estado.textContent = '';
+    aviso.textContent = `${motivo} Los registros están cerrados.`;
+  } else if (aviso.textContent.endsWith('Los registros están cerrados.')) {
+    aviso.textContent = '';
+    estado.textContent = 'Aprieta el botón y cuenta tu pendiente.';
+  }
 }
 
 /** Vacía el campo y su borrador (solo al enviar o al presionar Eliminar). */
@@ -287,3 +321,6 @@ ajustarLienzo();
 window.addEventListener('resize', ajustarLienzo);
 
 document.querySelector('#btn-ver-abalorios').addEventListener('click', verGuirnaldas);
+
+// Al cargar, al llegar un registro, al borrar o subir registros: se revisa si quedan abalorios.
+alCambiarPendientes(() => mostrarCierre());

@@ -37,7 +37,7 @@ ABALORIO_D, AGUJERO_D = 20, 10.5
 TOPE_D = 30
 TELA = "#3d3f43"            # la tela grafito que cubre la mesa hasta el suelo
 TELA_SOBRA = 10             # cuánto sobresale la tela de cada borde de la mesa
-COLORES = ["#1f4fc8", "#3aa6e0", "#d62828", "#2e9d3f", "#e0a800"]   # azul, celeste, rojo, verde y amarillo
+COLORES = ["#1d2f7a", "#3aa6e0", "#f07c1a", "#2e9d3f", "#e0a800"]   # azul oscuro, celeste, naranja, verde y amarillo
 COLORES_CAJAS = COLORES + ["#1d1d1f"]   # la sexta caja: los topes negros (las separaciones)
 
 # Alturas (mm), para la vista frontal.

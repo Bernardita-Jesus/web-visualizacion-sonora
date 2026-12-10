@@ -215,7 +215,7 @@ module modulo_acostado(n) {
 
 // Registros de ejemplo: cuántas pelotitas tiene cada uno (después de cada uno va un tope).
 registros = [4, 9, 2, 13, 1, 8, 6, 9];
-colores = ["#1f4fc8", "#3aa6e0", "#d62828", "#2e9d3f", "#e0a800"]; // azul, celeste, rojo, verde y amarillo
+colores = ["#1d2f7a", "#3aa6e0", "#f07c1a", "#2e9d3f", "#e0a800"]; // azul oscuro, celeste, naranja, verde y amarillo
 
 
 // Cuánto suben las pelotitas y los topes antes del registro i.
