@@ -533,10 +533,19 @@ const VERSION_DATOS = `${VERSION_BASE}-${huella}`;
 
 try {
   if (localStorage.getItem(CLAVE_VERSION) !== VERSION_DATOS) {
-    const base = registrosDeTexto(REGISTROS_BASE).map((r, i) => ({
-      ...r,
-      fecha: new Date(INICIO_BASE.getTime() + i * 60_000).toISOString(),
-    }));
+    // Una línea "> palo nuevo" hace que el registro siguiente empiece en un palo vacío.
+    const base = [];
+    let nuevoPalo = false;
+    for (const linea of REGISTROS_BASE.split(/\r?\n/)) {
+      if (/^>\s*palo nuevo\s*$/i.test(linea.trim())) {
+        nuevoPalo = true;
+        continue;
+      }
+      const [r] = registrosDeTexto(linea);
+      if (!r) continue;
+      base.push({ ...r, fecha: new Date(INICIO_BASE.getTime() + base.length * 60_000).toISOString(), ...(nuevoPalo && { nuevoPalo }) });
+      nuevoPalo = false;
+    }
     localStorage.setItem(KEY, JSON.stringify(base));
     localStorage.removeItem(CLAVE_CERRADO);
     localStorage.setItem(CLAVE_VERSION, VERSION_DATOS);

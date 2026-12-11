@@ -105,11 +105,13 @@ function dibujarPalos(respuesta) {
   for (const r of registros) {
     const color = temaPorId(temaDeRespuesta(r)).color;
     const nueva = r.id === respuesta?.id;
+    // Un registro marcado "palo nuevo" empieza en un palo vacío: lo que le faltaba al anterior queda vacío.
+    if (r.nuevoPalo) while (pelotitas.length % RECORTE.porPalo) pelotitas.push(null);
     for (let i = pelotitas.length, n = i + pelotitasDe(diasDeRespuesta(r)); i < n; i++) pelotitas.push({ color, nueva });
     pelotitas[pelotitas.length - 1].tope = true; // después de cada registro, un tope negro
   }
   const porPalo = RECORTE.porPalo;
-  const primeraNueva = pelotitas.findIndex((b) => b.nueva);
+  const primeraNueva = pelotitas.findIndex((b) => b?.nueva);
   const antes = primeraNueva < 0 ? pelotitas.length : primeraNueva;
   const guirnaldas = Math.floor(pelotitas.length / porPalo);
   const nuevasGuirnaldas = guirnaldas - Math.floor(antes / porPalo);
@@ -227,7 +229,7 @@ function curvaEntrada(t) {
  * Ensarta los registros por el hilo: entran por el extremo derecho, una pelotita tras otra, y se deslizan
  * siguiendo la curva del hilo hasta su lugar. Cada pelotita aparece recién al pasar por la punta del hilo.
  */
-function ensartar(entradas, derechaHilo, d, alEmpezarAnio) {
+function ensartar(entradas, derechaHilo, d, alEmpezarAnio, alTerminar) {
   const id = ++ensartando;
   const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const ubicar = (e, desplazo) => {
@@ -252,7 +254,10 @@ function ensartar(entradas, derechaHilo, d, alEmpezarAnio) {
     for (const e of entradas) ubicar(e, 0);
     return;
   }
-  for (const e of entradas) ubicar(e, e.desplazo);
+  for (const e of entradas) {
+    e.listo = false;
+    ubicar(e, e.desplazo);
+  }
   const t0 = performance.now();
   const empezados = new Set(); // los años que ya empezaron a entrar
   const paso = (ahora) => {
@@ -271,6 +276,7 @@ function ensartar(entradas, derechaHilo, d, alEmpezarAnio) {
       if (t >= 1) e.listo = true;
     }
     if (falta) siguienteCuadro(paso);
+    else alTerminar?.();
   };
   siguienteCuadro(paso);
 }
@@ -302,14 +308,18 @@ function dibujarHilo() {
   const simulado = !reales.length;
   const fuente = simulado
     ? SIMULADAS
-    : reales.map((r) => ({ tema: temaDeRespuesta(r), dias: diasDeRespuesta(r), palabras: palabrasDeRespuesta(r) }));
+    : reales.map((r) => ({ tema: temaDeRespuesta(r), dias: diasDeRespuesta(r), palabras: palabrasDeRespuesta(r), nuevoPalo: r.nuevoPalo }));
   const registros = [];
-  let total = 0;
+  let total = 0; // el lugar de la próxima pelotita, contando los lugares que quedaron vacíos
+  let semanas = 0;
   for (const r of fuente) {
     const n = pelotitasDe(r.dias);
     const tema = temaPorId(r.tema);
+    // Un registro marcado "palo nuevo" empieza en un palo vacío: lo que le faltaba al anterior queda vacío.
+    if (r.nuevoPalo) total = Math.ceil(total / porPalo) * porPalo;
     registros.push({ desde: total, hasta: total + n, tema: tema.id, color: tema.color, palabras: r.palabras });
     total += n;
+    semanas += n;
   }
   const anios = Math.max(1, Math.ceil(total / porPalo));
   // Los registros de cada año, cada uno con las pelotitas que caen en él.
@@ -339,7 +349,7 @@ function dibujarHilo() {
 
   // Arriba, centrado, el título: cuántos años y registros hay.
   const titulo = el('text', { x: ancho / 2, y: 34, class: 'hilo-anio' }, palos);
-  titulo.textContent = `${anios} ${anios === 1 ? 'año' : 'años'} · ${fuente.length} ${fuente.length === 1 ? 'registro' : 'registros'} · ${total} semanas${simulado ? ' (simulación)' : ''}`;
+  titulo.textContent = `${anios} ${anios === 1 ? 'año' : 'años'} · ${fuente.length} ${fuente.length === 1 ? 'registro' : 'registros'} · ${semanas} semanas${simulado ? ' (simulación)' : ''}`;
 
   const derechaHilo = margen + largo - 8;
   const entradas = []; // cada registro, con sus piezas, para ensartarlas por el hilo
@@ -412,12 +422,27 @@ function dibujarHilo() {
   const caja = palos.parentElement;
   caja.scrollTop = 0; // parte arriba, con el año 1
   // Desde el tercer año, antes de que entre, se baja un año: el que entra queda al medio y el siguiente abajo.
-  ensartar(entradas, derechaHilo, d, (anio) => {
+  const alEmpezarAnio = (anio) => {
     if (anio < VISIBLES - 1 || !hilo) return;
     hilo.bajado = anio - 1 + ARRIBA_HILO / hilo.altoAnio; // cuántos años (y el título) quedan arriba, fuera de la vista
     bajarA(caja, hilo.bajado * hilo.altoAnio / hilo.unidad);
-  });
+  };
+  // Cuando entra el último año, después de una pausa se vuelve a subir al año 1 y todo se ensarta de nuevo.
+  const alTerminar = () => {
+    const vuelta = ensartando;
+    setTimeout(() => {
+      if (vuelta !== ensartando || !hilo) return; // se cerró o se volvió a dibujar
+      hilo.bajado = null;
+      bajarA(caja, 0);
+      setTimeout(() => {
+        if (vuelta === ensartando) ensartar(entradas, derechaHilo, d, alEmpezarAnio, alTerminar);
+      }, 1000);
+    }, REPETIR * 1000);
+  };
+  ensartar(entradas, derechaHilo, d, alEmpezarAnio, alTerminar);
 }
+
+const REPETIR = 4; // segundos que se queda todo armado antes de volver a empezar
 
 /** Baja (o sube) suavemente la caja hasta `destino`, en 0,8 segundos. */
 function bajarA(caja, destino) {
@@ -670,7 +695,7 @@ export function mostrarRecorte(respuesta) {
   const { pelotitas } = dibujarPalos(respuesta);
   const porPalo = RECORTE.porPalo;
   // Los palos que ocupa este registro: desde el año en que empieza hasta el año en que termina.
-  const desde = Math.floor(pelotitas.findIndex((b) => b.nueva) / porPalo);
+  const desde = Math.floor(pelotitas.findIndex((b) => b?.nueva) / porPalo);
   const hasta = Math.floor((pelotitas.length - 1) / porPalo);
   const enEsteAnio = pelotitas.length - hasta * porPalo;
   dibujarPalo(pelotitas, desde, hasta);
@@ -681,7 +706,7 @@ export function mostrarRecorte(respuesta) {
     // Cuántas de sus pelotitas van en cada palo.
     const porAnio = [];
     for (let a = desde; a <= hasta; a++) {
-      const m = pelotitas.slice(a * porPalo, (a + 1) * porPalo).filter((b) => b.nueva).length;
+      const m = pelotitas.slice(a * porPalo, (a + 1) * porPalo).filter((b) => b?.nueva).length;
       porAnio.push(`${m} ${m === 1 ? 'pelotita' : 'pelotitas'} en el palo del año ${a + 1}${a < hasta ? ' (lo completa)' : ''}`);
     }
     pasoPalo.replaceChildren('Agrégalas desde arriba a los ', negrita(`${hasta - desde + 1} palos`), ', sobre los registros anteriores');
@@ -693,6 +718,7 @@ export function mostrarRecorte(respuesta) {
 
 export function cerrarRecorte() {
   clearTimeout(cierre);
+  ensartando++; // se detiene la animación del hilo (y su repetición)
   if (capa.hidden) return;
   // Si se cierra sin elegir (sola, tras la espera), cuenta como no participar: no se guarda nada.
   if (respuestaCompromiso) {

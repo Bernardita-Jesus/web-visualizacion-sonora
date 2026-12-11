@@ -9,6 +9,7 @@
  *   Vínculos | 3 meses | llamar, mamá
  *   Salud | 2 semanas
  * Se ensartan en el orden de la lista, no según la hora: cada uno queda un minuto después del anterior.
+ * Una línea "> palo nuevo" hace que el registro siguiente empiece en un palo vacío (lo que le falta al anterior queda vacío).
  */
 export const VERSION_BASE = '2026-12-11';
 
@@ -39,7 +40,8 @@ Salud | 2 semanas | kine, rodilla, volver
 Pasatiempos | 9 semanas | cerámica, taller, inscribirme
 Salud | 1 semana | remedio, comprar, farmacia
 
-# Año 4
+# Año 4: empieza en un palo nuevo con sus 17 amarillos (el del año 3 queda con 51).
+> palo nuevo
 Estudios | 17 semanas | práctica, informe, terminar
 Salud | 26 semanas | gimnasio, ejercicio, empezar
 Pasatiempos | 5 semanas | dibujar, cuaderno, retomar
