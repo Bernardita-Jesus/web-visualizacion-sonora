@@ -26,10 +26,10 @@ Pasatiempos | 11 semanas | guitarra, clases, retomar, tocar
 # Año 2
 Pasatiempos | 40 semanas | novela, terminar, leer, libro
 Salud | 4 semanas | exámenes, sangre, hacerme
-Estudios | 7 semanas | inglés, curso, inscribirme
+# Un solo registro de 13 amarillos, sin tope entre medio: 8 completan el palo del año 2 y 5 empiezan el del año 3.
+Estudios | 13 semanas | inglés, curso, inscribirme
 
 # Año 3
-Estudios | 6 semanas | apuntes, certamen, estudiar
 Vínculos | 17 semanas | amiga, escribirle, reencontrarnos
 Estudios | 4 semanas | informe, taller, entregar
 Trabajo | 1 semana | correo, jefe, responder
