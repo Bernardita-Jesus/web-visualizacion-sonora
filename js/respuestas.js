@@ -4,6 +4,8 @@
  * propios ni palabras de relleno), y el texto se descarta. Se guardan en el navegador (localStorage): solo
  * se ven en el mismo computador o tablet.
  */
+import { REGISTROS_BASE, VERSION_BASE } from './registros-base.js';
+
 const KEY = 'diseno-abierto:respuestas';
 /** Si se detuvieron los registros porque se acabaron los abalorios: el motivo (se borra con los registros). */
 export const CLAVE_CERRADO = 'diseno-abierto:registros-cerrados';
@@ -402,7 +404,10 @@ export function registrosDeTexto(contenido) {
     const respuesta = registroDe(texto, fecha ?? new Date().toISOString());
     if (tema) respuesta.tema = tema;
     if (palabras) respuesta.palabras = palabras;
-    if (/^sin tiempo dicho$/i.test(texto)) respuesta.dias = null;
+    if (/^sin tiempo dicho$/i.test(texto)) {
+      respuesta.dias = null;
+      if (!palabras) respuesta.palabras = []; // "sin tiempo dicho" no son palabras clave
+    }
     return respuesta;
   });
 }
@@ -514,4 +519,28 @@ try {
   }
 } catch {
   // Sin almacenamiento o datos ilegibles: no hay nada que convertir.
+}
+
+/* ---------- Datos de partida: reemplazan el historial de cada navegador una vez por versión ---------- */
+
+const CLAVE_VERSION = 'diseno-abierto:version-datos';
+// Los registros de partida quedan antes de cualquier registro nuevo, uno por minuto, en el orden de la lista.
+const INICIO_BASE = new Date(2026, 11, 10, 9, 0, 0);
+
+// La versión incluye una huella de la lista: si la lista cambia, se vuelve a cargar aunque no cambie VERSION_BASE.
+const huella = [...REGISTROS_BASE].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+const VERSION_DATOS = `${VERSION_BASE}-${huella}`;
+
+try {
+  if (localStorage.getItem(CLAVE_VERSION) !== VERSION_DATOS) {
+    const base = registrosDeTexto(REGISTROS_BASE).map((r, i) => ({
+      ...r,
+      fecha: new Date(INICIO_BASE.getTime() + i * 60_000).toISOString(),
+    }));
+    localStorage.setItem(KEY, JSON.stringify(base));
+    localStorage.removeItem(CLAVE_CERRADO);
+    localStorage.setItem(CLAVE_VERSION, VERSION_DATOS);
+  }
+} catch {
+  // Sin almacenamiento: no hay historial que reemplazar.
 }

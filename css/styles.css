@@ -1286,6 +1286,13 @@ button:focus-visible {
   flex: 1;
   width: auto;
   order: -1;
+  min-height: 0;
+  overflow-y: auto; /* todos los años, uno sobre otro, a todo el ancho: si no caben, se recorren hacia abajo */
+}
+
+.viendo-guirnaldas .palos {
+  flex: none;
+  height: auto;
 }
 
 .viendo-guirnaldas .recorte-listo {
@@ -1384,76 +1391,57 @@ button:focus-visible {
   dominant-baseline: middle;
 }
 
-/* ---------- Visualizar abalorios: el hilo de un año ---------- */
+/* ---------- Visualizar abalorios: todos los años, cada uno en su hilo ---------- */
 
 .hilo-anio {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 700;
   text-anchor: middle;
   fill: var(--azul);
 }
 
-.hilo-flecha {
-  font-size: 40px;
-  text-anchor: middle;
-  font-weight: 600;
+/* A la izquierda de cada hilo, qué año es y cuántas semanas tiene. */
+.hilo-rotulo-anio {
+  font-size: 24px;
+  font-weight: 700;
+  text-anchor: end;
   fill: var(--azul);
-  cursor: pointer;
 }
 
-.hilo-flecha.apagada {
-  opacity: 0.2;
-  cursor: default;
+.hilo-rotulo-cuenta {
+  font-size: 16px;
+  text-anchor: end;
+  fill: var(--muted);
+}
+
+/* Bajo un registro repartido entre dos años: cuántas pelotitas van en cada palo. */
+.hilo-reparto {
+  font-size: 16px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--azul);
 }
 
 .hilo-largo {
   stroke-width: 1.8;
 }
 
-/* Cada registro entra desde la derecha, uno tras otro; sus palabras aparecen un poco después. */
-.hilo-registro {
-  opacity: 0;
-  animation: hilo-entra 4.5s cubic-bezier(0.3, 0.1, 0.3, 1) forwards;
-}
+/* Cada registro entra por la punta derecha del hilo y se desliza por su curva (lo mueve js/recorte.js). */
 
 /* Con "Visualizar abalorios", el título va sobre el hilo: no se usa el mensaje de arriba. */
 .viendo-guirnaldas .recorte-cabecera {
   display: none;
 }
 
-.hilo-palabras {
-  opacity: 0;
-  animation: hilo-aparece 2.5s ease-out forwards;
-}
 
 .hilo-palabra {
-  font-size: 22px;
+  font-size: 18px;
   fill: var(--ink);
 }
 
 .hilo-marca {
   stroke: var(--muted);
   stroke-width: 1;
-}
-
-@keyframes hilo-entra {
-  from {
-    opacity: 0;
-    transform: translateX(var(--desde, 60px));
-  }
-  15% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes hilo-aparece {
-  to {
-    opacity: 1;
-  }
 }
 
 /* Las pelotitas se mecen y giran un poquito sobre el hilo, cada categoría con su propio ritmo. */
@@ -1497,12 +1485,6 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hilo-registro,
-  .hilo-palabras {
-    opacity: 1;
-    animation: none;
-  }
-
   .hilo-vaiven,
   .abalorio-gira {
     animation: none;

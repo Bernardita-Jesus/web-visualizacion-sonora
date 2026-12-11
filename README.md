@@ -84,6 +84,10 @@ respaldo que se descarga trae siempre todo lo acumulado.
   Sus registros **se suman** a los del navegador; los que ya estaban (misma fecha, temática y tiempo) no se
   repiten, así que se puede subir el mismo respaldo varias veces o en otro computador sin duplicar nada.
   También acepta una planilla CSV con una columna `texto`.
+- **Datos de partida:** `js/registros-base.js` tiene los abalorios que ya están en el palo, en orden. Cada
+  navegador que abre la web con una `VERSION_BASE` distinta a la que tenía borra su historial y lo reemplaza
+  por esa lista, ensartada en el orden escrito (no según la hora). Para volver a reemplazar los datos en todos
+  los navegadores, se cambia `VERSION_BASE`.
 
 Los registros guardados antes con su texto se convierten solos al abrir la página: se les saca la temática,
 el tiempo y las palabras clave, y el texto se borra. Los registros que se guardaron sin texto, antes de que
